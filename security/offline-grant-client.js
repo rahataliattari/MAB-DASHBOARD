@@ -26,6 +26,7 @@
           typeof grant.keyVersion !== 'string' ||
           grant.alg !== 'RS256') return {ok:false, reason:'malformed_grant'};
 
+      if (typeof options.expectedDevice !== 'string' || !options.expectedDevice || options.expectedDevice.length > 160) return {ok:false, reason:'missing_device_context'};
       var publicKeys = options.publicKeys || {};
       var spki = publicKeys[grant.keyVersion];
       if (typeof spki !== 'string' || !spki) return {ok:false, reason:'unknown_key_version'};
