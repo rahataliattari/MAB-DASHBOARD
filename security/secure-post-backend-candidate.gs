@@ -99,7 +99,7 @@ function mabParsePost_(e) {
  * Do not run again after users have changed PINs unless the migration has
  * been reviewed; this routine hashes every non-v2 value as a plaintext PIN.
  */
-function migratePinsToHash() {
+function migratePinsToHash(startRow, maxRows) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -109,7 +109,11 @@ function migratePinsToHash() {
     }
     const S = mabSheet_(), u = S.u, last = u.getLastRow();
     if (last < 2) return 'No user rows found.';
-    const range = u.getRange(2, 3, last - 1, 1);
+    const first = Math.max(2, Number(startRow) || 2);
+    const batch = Math.min(25, Math.max(1, Number(maxRows) || 10));
+    if (first > last) return 'Migration complete. No remaining rows.';
+    const count = Math.min(batch, last - first + 1);
+    const range = u.getRange(first, 3, count, 1);
     const values = range.getDisplayValues();
     let converted = 0, skipped = 0, empty = 0;
     const out = values.map(row => {
@@ -124,8 +128,11 @@ function migratePinsToHash() {
     range.setNumberFormat('@');
     range.setValues(out);
     SpreadsheetApp.flush();
-    return 'Migration complete. Converted: ' + converted +
-      '; already hashed: ' + skipped + '; empty: ' + empty + '.';
+    const next = first + count;
+    return 'Batch complete. Rows: ' + first + '-' + (next - 1) +
+      '; converted: ' + converted + '; already hashed: ' + skipped +
+      '; empty: ' + empty + '; next startRow: ' +
+      (next <= last ? next : 'complete') + '.';
   } finally {
     lock.releaseLock();
   }
