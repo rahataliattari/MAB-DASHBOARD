@@ -152,3 +152,18 @@ Choose one policy:
 2. **Strict access control:** require online authentication for each protected session and do not decrypt protected content offline.
 
 No grant format, key handling, frontend behavior, or production endpoint has been changed by this proposal. Do not deploy it without browser compatibility tests and a separate reviewed implementation.
+
+
+## Owner decision: retain convenience-mode offline access (2026-12-01)
+
+The owner selected **Convenience offline** rather than strict online-only access.
+
+Implementation direction:
+- Retain a limited offline grace period, with a signed server-issued grant as a tamper-evident entitlement/expiry check.
+- Use the existing 3-day setting (DEF_GRACE=3) as the proposed initial maximum, subject to explicit end-to-end tests and confirmation that the setting is applied consistently. Do not silently extend it.
+- Require successful online revalidation when connectivity returns; apply server-side revocation then.
+- Keep the limitations above visible: no instant offline revocation, no hardware-backed device identity, and no guarantee against copying browser storage or extracting browser-delivered code/keys.
+- Do not put PINs, PIN hashes, pepper, signing secrets, or private signing keys in the grant or frontend.
+- The signed-grant design remains **not implemented**. This decision authorizes planning/review only; it does not authorize deployment, migration, or changes to the live app.
+
+Before implementation approval, produce and review: algorithm compatibility test vectors for Apps Script and Android Web Crypto; expiry/clock-rollback behavior; copied-storage and device-change tests; reconnect/revocation tests; and a rollback plan. The grant's signature must be verified with a public key embedded in the client, while the private signing key remains server-side.
