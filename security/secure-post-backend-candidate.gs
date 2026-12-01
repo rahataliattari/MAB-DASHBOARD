@@ -91,7 +91,7 @@ function mabParsePost_(e) {
     if (Object.prototype.hasOwnProperty.call(out, key)) {
       throw new Error('Duplicate POST parameter.');
     }
-    if (['action', 'n', 'p', 'd'].indexOf(key) < 0) {
+    if (['action', 'n', 'p', 'd', 'nm'].indexOf(key) < 0) {
       throw new Error('Unexpected POST parameter.');
     }
     out[key] = value;
@@ -162,6 +162,29 @@ function migratePinsToHash(startRow, maxRows) {
  * POST only. Credentials in URL/query parameters are deliberately ignored.
  * Body: action=login&n=...&p=...&d=...
  */
+function mabSignup_(p) {
+  const n = mabNormMobile_(p.n);
+  const name = String(p.nm || '').trim();
+  const pin = String(p.p || '').trim();
+  if (!/^[0-9]{10}$/.test(n) || name.length < 2 || name.length > 80 || name.indexOf('<') >= 0 || name.indexOf('>') >= 0 || !/^[0-9]{4,8}$/.test(pin)) return mabJson_({ok:false,r:'request'});
+  const props = PropertiesService.getScriptProperties();
+  const pepper = props.getProperty('PIN_PEPPER');
+  const pending = String(props.getProperty('MAB_PENDING_STATUS') || '').trim();
+  const approved = String(props.getProperty('MAB_APPROVED_STATUS') || '').trim();
+  const rejected = String(props.getProperty('MAB_REJECTED_STATUS') || '').trim();
+  if (!pepper || pepper.length < 32 || !pending || pending.toLowerCase() === approved.toLowerCase() || pending.toLowerCase() === rejected.toLowerCase()) return mabJson_({ok:false,r:'server'});
+  const S = mabSheet_(), u = S.u, last = u.getLastRow();
+  const rows = last < 2 ? [] : u.getRange(2,1,last-1,1).getDisplayValues();
+  if (rows.some(r => mabNormMobile_(r[0]) === n)) return mabJson_({ok:false,r:'exists'});
+  const audit = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('سیکیورٹی لاگ');
+  if (!audit || audit.getLastRow() < 1) return mabJson_({ok:false,r:'server'});
+  const salt = Utilities.getUuid().replace(/-/g,'') + Utilities.getUuid().replace(/-/g,'');
+  const hash = PIN_HASH_VERSION + '$' + salt + '$' + mabPinHash_(pin,salt,pepper);
+  audit.appendRow([new Date(),'signup_pending','******'+n.slice(-4),pending,'public_signup']);
+  u.appendRow([n,name,hash,pending,'','',0]);
+  SpreadsheetApp.flush();
+  return mabJson_({ok:true,status:'pending'});
+}
 function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
@@ -169,6 +192,7 @@ function doPost(e) {
     const p = mabParsePost_(e);
     if (!p || !Object.keys(p).length) return mabJson_({ok:false, r:'request'});
     const action = String(p.action || '');
+    if (action === 'signup') return mabSignup_(p);
     if (action !== 'login') return mabJson_({ok:false, r:'request'});
     const n = mabNormMobile_(p.n);
     const pin = String(p.p || '').trim();
