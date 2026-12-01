@@ -1,10 +1,8 @@
 # MAB Dashboard Security Audit
 
-Status: findings documented; remediation is not complete. This file is part of the review branch only and does not change the live site or Apps Script deployment.
+Status: confirmed findings documented; backend remediation is not complete. This file is on the review branch only and does not change the live site or Apps Script deployment.
 
-## Confirmed findings
-
-### Frontend (uploaded `index.html`)
+## Confirmed frontend findings (uploaded `index (1).html`)
 
 1. **Login credentials are sent in URL query parameters.** The login request sends the mobile number, PIN, device value, and timestamp in a GET URL. URLs can be retained in browser/network logs and intermediary diagnostics.
 2. **The PIN is persisted in browser LocalStorage.** The key `dbk_p` is written after successful login and read again for automatic login. LocalStorage is readable by scripts running on the same origin and by anyone with access to the unlocked browser profile.
@@ -12,26 +10,32 @@ Status: findings documented; remediation is not complete. This file is part of t
 4. **The offline key is stored client-side.** The cached app key is encrypted using a value derived in client-side JavaScript. This can discourage casual inspection but cannot protect the app from a determined user who can inspect or modify the client.
 5. **Activity telemetry is sent through a GET request.** The client sends activity labels and event batches to the Apps Script endpoint. The server-side authorization and retention rules for this endpoint must be checked.
 
-## Backend findings from the Apps Script excerpt supplied for review
+## Confirmed backend findings (complete Code.gs supplied by the owner)
 
-1. The visible code compares the entered PIN against the PIN value read from the users sheet; the excerpt does not show salted password hashing.
-2. Failed attempts are counted and requests are rejected after the configured threshold. The excerpt does not show an administrator unlock/reset workflow or a time-based lockout expiry.
-3. The excerpt implements login in `doGet`. It does not include the signup or activity-log handlers that the frontend calls, so those handlers and their access checks remain unverified.
-4. The excerpt returns the app key after successful authentication. Treat that key as available to an authenticated client, not as a permanent secret.
+The owner confirmed that the supplied Apps Script code is the entire `Code.gs`; no additional `doPost`, signup, or activity-log handlers exist in that file.
 
-## Required remediation (must be implemented together)
+1. **Critical variable mismatch:** the code declares `const K` but returns `K_B64` after successful PIN verification. In the supplied complete file, `K_B64` is not declared. The successful-login path therefore throws a reference error and falls into the catch block, returning the generic failure response. This must be corrected only after confirming the intended key variable and matching encrypted payload.
+2. **PINs are stored and compared as plaintext.** The code reads the PIN directly from the users sheet and compares it with the submitted PIN. No salted password hash is present.
+3. **Login credentials are accepted through GET query parameters.** The mobile number, PIN, and device value are read from `e.parameter`, exposing credentials to URL logging and diagnostics.
+4. **The code has a five-attempt counter but no visible recovery workflow.** After the threshold, the account remains locked until the sheet value is manually changed/reset; no expiry or admin reset function is included in this file.
+5. **No signup or activity-log server handler exists in this complete file.** The frontend calls signup and activity-log actions, but this Apps Script file only defines `doGet` for login. Those frontend operations cannot be considered implemented by this backend.
+6. **Device binding is not strong authentication.** The device value is supplied by the client and can be imitated or altered.
+7. **The app key is returned to the authenticated browser.** Treat it as available to an authenticated client, not as a permanent secret.
 
-1. Add a server-side `doPost` authentication endpoint and migrate login, signup, and activity-log submissions away from query-string credentials. Do not remove the existing GET flow until the new flow is tested against the active deployment.
-2. Store PIN verifiers using a per-user random salt and a suitable password-hashing scheme. Never store or log the raw PIN.
-3. Remove persistent PIN storage and automatic login based on a saved PIN. Require the user to enter the PIN again; design and test offline access separately so it does not silently bypass server-side revocation.
-4. Replace browser fingerprinting as an authorization factor with a revocable device registration/session design. A client-generated device ID alone is not authentication.
-5. Add server-side rate limiting, lockout expiry/admin reset, generic authentication errors, and audit logging that never records PINs, session tokens, or full credential URLs.
-6. Set no-store behavior for authentication responses and ensure the Service Worker never caches API/auth traffic.
-7. Add tests for approved, blocked, pending, wrong-PIN, locked, changed-device, revoked-session, signup, logging, online, and offline cases before deployment.
+## Required remediation (coordinated changes)
+
+1. Resolve the `K` / `K_B64` mismatch and verify the key against the encrypted application payload. Do not guess, rotate, or replace the key independently.
+2. Add a server-side POST API for authentication, signup, and activity logging; migrate the frontend and backend together. Do not remove the existing GET flow until the replacement is tested against the active deployment.
+3. Replace plaintext PIN storage with salted password verifiers using a suitable password-hashing approach. Never store or log raw PINs.
+4. Remove persistent PIN storage and automatic login based on a saved PIN. Design and test offline access separately so it does not silently bypass server-side revocation.
+5. Replace browser fingerprinting as an authorization factor with revocable device registration/session controls.
+6. Add server-side rate limiting, lockout expiry/admin reset, generic authentication errors, and audit logging that never records PINs, session tokens, or full credential URLs.
+7. Set no-store behavior for authentication responses and ensure the Service Worker never caches API/auth traffic.
+8. Test approved, blocked, pending, wrong-PIN, locked, changed-device, revoked-session, signup, logging, online, and offline cases before deployment.
 
 ## Deployment safety
 
 - The changes in this review branch are not live until the pull request is reviewed and merged.
-- Do not rotate the embedded app key by itself. The encrypted app payload and its key must be updated as a coordinated change, and a client-delivered key is not a substitute for server-side authorization.
-- Do not deploy a frontend-only POST migration: it requires matching Apps Script `doPost` handling and end-to-end testing.
-- The currently available Apps Script excerpt is not sufficient to safely replace the active backend. The complete, exact source of the active deployment must be verified before backend edits.
+- Do not rotate the embedded app key by itself. The encrypted app payload and its key must be updated as a coordinated change; a client-delivered key is not a substitute for server-side authorization.
+- Do not deploy a frontend-only POST migration: it requires matching Apps Script POST handling and end-to-end testing.
+- The complete Code.gs supplied by the owner is sufficient to confirm the findings above, but it is not safe to deploy an authentication rewrite without first verifying the exact active deployment configuration and the encrypted app payload/key relationship.
