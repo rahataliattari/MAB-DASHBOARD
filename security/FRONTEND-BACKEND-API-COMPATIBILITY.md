@@ -7,7 +7,7 @@ Status: static contract review of the current frontend and secure POST review ca
 | Feature | Current frontend expectation | Supplied current Code.gs | Secure POST candidate | Status |
 |---|---|---|---|---|
 | Login transport | GET query parameters: n, p, d, t | doGet reads n, p, d; t is not used | POST body; GET is rejected | Breaking mismatch; coordinated cutover required |
-| Login success | Expects ok=true, k, grace | Returns ok, k, grace | Returns ok, grace; does not return k | Breaking mismatch; offline-key redesign required |
+| Login success | Expects ok=true, k, grace | Returns ok, k, grace | Returns ok, k, grace from Script Property `MAB_APP_DECRYPTION_KEY_B64` after successful POST authentication | Response fields are statically aligned; endpoint/runtime/CORS and key-property tests remain blocking |
 | Login failure | Handles generic result codes | nf, pin, dev, lock | Generic failure response | Frontend mapping must be reviewed |
 | Signup | POST form body action=signup with nm, n, p, d | No signup handler in supplied complete Code.gs | POST body action=signup with nm, n, p; creates Pending account | Static request/response contract aligned; live CORS/runtime test still required |
 | Activity logging | GET action a=log with n, d, ev; frontend uses no-cors/keepalive | No activity-log handler in supplied complete Code.gs | Not implemented | Missing server endpoint |
@@ -18,7 +18,7 @@ Status: static contract review of the current frontend and secure POST review ca
 - Define one versioned API contract shared by frontend and backend.
 - Signup policy is set to Pending until manual admin approval; verify exact status Script Properties and test registration capacity/abuse controls before production.
 - Define an activity-log schema, retention policy, access restrictions, and privacy notice before adding a write endpoint.
-- Replace the legacy client-visible offline key with the approved signed-grant/public-key verification design. Keep signing private keys server-side.
+- The candidate still returns the legacy app-decryption key `k` for compatibility; treat it as client-visible, not secret/DRM. Signed offline-grant integration remains separate and requires end-to-end tests.
 - Define generic client-facing errors that do not disclose whether a mobile number exists or which credential failed.
 - Decide the lockout recovery and abuse-prevention policy, including protection against attackers deliberately locking another user's account.
 
