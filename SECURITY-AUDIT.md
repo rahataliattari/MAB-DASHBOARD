@@ -8,7 +8,7 @@ Status: confirmed findings documented; backend remediation is not complete. This
 2. **The PIN is persisted in browser LocalStorage.** The key `dbk_p` is written after successful login and read again for automatic login. LocalStorage is readable by scripts running on the same origin and by anyone with access to the unlocked browser profile.
 3. **The device binding value is generated in the browser.** It is derived from browser/device characteristics and sent by the client. It should not be treated as strong proof that the request comes from an approved physical device.
 4. **The offline key is stored client-side.** The cached app key is encrypted using a value derived in client-side JavaScript. This can discourage casual inspection but cannot protect the app from a determined user who can inspect or modify the client.
-5. **Activity telemetry is sent through a GET request.** The client sends the mobile number, device value, and event batches to the Apps Script endpoint. In the click logger, the label is taken from the nearest button/link/container and may include up to 60 characters of that element's visible text (`innerText`). Depending on the clicked UI element, this could unintentionally include shop or report data. The server-side authorization and retention rules for this endpoint must be checked; event logging should use an explicit allowlist of non-sensitive event codes, not arbitrary visible text.
+5. **Activity telemetry still uses GET, but event labels have been privacy-hardened on this review branch.** The client still sends the mobile number, device value, and event batches to the Apps Script endpoint. The updated `index.html` no longer reads visible text, element IDs, titles, placeholders, or field names for click/focus/change labels; it sends fixed UI categories instead. Hash-change events now send the fixed value `route_change` rather than the URL fragment. This reduces accidental content collection but does not fix GET transport or verify server-side authorization/retention.
 
 ## Confirmed backend findings (complete Code.gs supplied by the owner)
 
@@ -40,8 +40,8 @@ The owner confirmed that the supplied Apps Script code is the entire `Code.gs`; 
 - The complete Code.gs supplied by the owner is sufficient to confirm the findings above, but it is not safe to deploy an authentication rewrite without first verifying the exact active deployment configuration and the encrypted app payload/key relationship.
 
 
-## Prepared telemetry privacy patch (not yet integrated)
+## Telemetry patch status
 
-A review-only snippet has been added at `security/telemetry-safe-patch.js`. It replaces activity labels derived from `innerText`, element IDs, titles, placeholders, or field names with fixed event categories (`button`, `link`, `form_control`, etc.) and replaces the raw URL fragment with the fixed value `route_change`.
+The privacy-safe event-label change is now integrated into `index.html` on this review branch. It replaces text-derived labels with fixed UI categories and replaces the raw URL fragment with `route_change`. The companion `security/telemetry-safe-patch.js` is retained as a reference snippet only; the runtime uses the implementation in `index.html`.
 
-The uploaded HTML was checked against this replacement locally. The patch is deliberately a separate file and is **not loaded by `index.html` yet**, so it does not change runtime behavior. Integration must be done in the main HTML and tested before merge/deployment. This patch also does not solve the remaining GET-based transport or missing server-side activity-log handler.
+This change has not been deployed to the live site. GET-based telemetry transport and the missing activity-log handler in the supplied Apps Script remain unresolved.
