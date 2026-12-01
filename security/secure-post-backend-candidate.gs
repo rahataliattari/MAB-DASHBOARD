@@ -282,8 +282,12 @@ function adminUnlockUser(mobile) {
  * Does not modify the spreadsheet or expose PIN/mobile values.
  */
 function auditUsersBeforePinMigration() {
-  const S = mabSheet_(), u = S.u, last = u.getLastRow();
-  if (last < 2) return {ok:true, rows:0, duplicateMobileGroups:[], invalidMobileRows:[], invalidPinRows:[], blankPinRows:[]};
+  // Strictly read-only: never call mabSheet_(), which can rename/clear/create sheets.
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const u = ss.getSheetByName('صارفین');
+  if (!u) throw new Error('User sheet "صارفین" not found; audit stopped without changing the spreadsheet.');
+  const last = u.getLastRow();
+  if (last < 2) return {ok:true, rows:0, duplicateMobileGroups:[], invalidMobileRows:[], invalidPinRows:[], invalidHashRows:[], blankPinRows:[]};
   const rows = u.getRange(2, 1, last - 1, 3).getDisplayValues();
   const seen = {}, duplicates = [], invalidMobileRows = [], invalidPinRows = [], invalidHashRows = [], blankPinRows = [];
   rows.forEach((r, i) => {
