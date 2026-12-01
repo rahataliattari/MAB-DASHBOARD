@@ -449,7 +449,7 @@ function auditUsersBeforePinMigration() {
     if (!pin) blankPinRows.push(rowNo);
     else if (pin.indexOf(PIN_HASH_VERSION + '$') === 0) {
       const hashParts = pin.split('$');
-      if (hashParts.length !== 3 || !/^[a-f0-9]{32}$/.test(hashParts[1]) ||
+      if (hashParts.length !== 3 || !/^(?:[a-f0-9]{32}|[a-f0-9]{64})$/.test(hashParts[1]) ||
           !/^[A-Za-z0-9+/]{43}=$/.test(hashParts[2])) invalidHashRows.push(rowNo);
     } else if (!/^\d{4,8}$/.test(pin)) invalidPinRows.push(rowNo);
   });
