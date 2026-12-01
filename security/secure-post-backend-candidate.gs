@@ -477,7 +477,7 @@ function mabIssueOfflineGrant_(mobile, device) {
 
   if (!/^3\d{9}$/.test(n) || !d || d.length > 160 ||
       subjectPepper.length < 32 ||
-      !/^-----BEGIN PRIVATE KEY-----[\\s\\S]+-----END PRIVATE KEY-----$/.test(privatePem) ||
+      !/^-----BEGIN PRIVATE KEY-----[\s\S]+-----END PRIVATE KEY-----$/.test(privatePem) ||
       !/^[A-Za-z0-9._-]{1,32}$/.test(keyVersion)) {
     throw new Error('Offline grant signer is not configured correctly.');
   }
