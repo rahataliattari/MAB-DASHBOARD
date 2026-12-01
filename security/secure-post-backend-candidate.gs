@@ -256,9 +256,22 @@ function doPost(e) {
 
     const graceValue = Number(S.s.getRange('B1').getValue());
     const grace = isNaN(graceValue) ? DEF_GRACE : graceValue;
-    // K_B64 is intentionally not returned here: it is a client-side key in
-    // the legacy design and must be handled in a separate offline-key redesign.
-    return mabJson_({ok:true, grace:grace});
+    // The legacy encrypted bundle still requires its 32-byte secretbox key.
+    // Keep it in Script Properties (never in frontend source) and return it
+    // only after successful POST authentication. The browser necessarily
+    // receives this key to decrypt the app; this is compatibility, not DRM.
+    const appKeyB64 = String(
+      PropertiesService.getScriptProperties().getProperty('MAB_APP_DECRYPTION_KEY_B64') || ''
+    ).trim();
+    let appKeyBytes;
+    try {
+      if (!/^[A-Za-z0-9+/]{43}=$/.test(appKeyB64)) throw new Error('bad_key');
+      appKeyBytes = Utilities.base64Decode(appKeyB64);
+      if (!appKeyBytes || appKeyBytes.length !== 32) throw new Error('bad_key');
+    } catch (_) {
+      return mabJson_({ok:false, r:'server'});
+    }
+    return mabJson_({ok:true, k:appKeyB64, grace:grace});
   } catch (err) {
     return mabJson_({ok:false, r:'server'});
   } finally {
