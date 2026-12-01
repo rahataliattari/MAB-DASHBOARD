@@ -179,16 +179,14 @@ function AG(c){
 var LIM=30*60*1000,WARN=LIM-60000,buf=[],last=Date.now(),bar=null,out=false,pv='',pt=0;
 function now(){return Math.floor(Date.now()/1000)}
 function lg(a,x){if(buf.length<300)buf.push({t:now(),a:a,x:String(x||'').slice(0,80)})}
-function lab(el){var s='';try{var k=el.closest?el.closest('button,a,[role=button],[onclick],label,li,tr,summary,select,input,textarea,.tab,.card,div'):el;k=k||el;var tg=k.tagName;
-if(tg=='INPUT'||tg=='TEXTAREA'||tg=='SELECT'){s='field: '+(k.getAttribute('aria-label')||k.name||k.id||k.placeholder||tg)}
-else s=k.getAttribute('aria-label')||k.title||k.innerText||k.id||tg}catch(e){s=''}return String(s).replace(/\s+/g,' ').trim().slice(0,60)}
+function lab(el){try{var k=el&&el.closest?el.closest('button,a,[role=button],input,textarea,select,label'):el;k=k||el;var tg=k&&k.tagName;if(tg=='INPUT'||tg=='TEXTAREA')return 'form_control';if(tg=='SELECT')return 'select_control';if(tg=='BUTTON'||(k&&k.getAttribute&&k.getAttribute('role')=='button'))return 'button';if(tg=='A')return 'link';if(tg=='LABEL')return 'form_label';return 'ui_element'}catch(e){return 'ui_element'}}
 function flush(){if(!c.u||!buf.length)return;while(buf.length){var b=buf.splice(0,10);try{fetch(c.u+(c.u.indexOf('?')>0?'&':'?')+'a=log&n='+encodeURIComponent(c.n)+'&d='+encodeURIComponent(c.d)+'&ev='+encodeURIComponent(JSON.stringify(b)),{mode:'no-cors',keepalive:true,cache:'no-store'})}catch(e){}}}
 function touch(){last=Date.now();if(bar){bar.remove();bar=null}}
 ['pointerdown','touchstart','touchmove','keydown','scroll','input','wheel','mousemove'].forEach(function(e){document.addEventListener(e,touch,{capture:true,passive:true})});
 document.addEventListener('click',function(e){var l=lab(e.target),n=Date.now();if(l&&(l!==pv||n-pt>400)){lg('click',l);pv=l;pt=n}},true);
 document.addEventListener('change',function(e){var t=e.target;if(t&&(t.tagName=='SELECT'||t.type=='checkbox'||t.type=='radio'))lg('change',lab(t))},true);
 document.addEventListener('focusin',function(e){var t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))lg('field',lab(t))},true);
-window.addEventListener('hashchange',function(){lg('page',location.hash)});
+window.addEventListener('hashchange',function(){lg('page','route_change')});
 document.addEventListener('visibilitychange',function(){if(document.hidden){lg('background','');flush()}else{lg('foreground','');chk()}});
 window.addEventListener('pagehide',function(){flush()});
 function logout(){if(out)return;out=true;lg('auto_logout','30 min inactive');flush();['dbk_n','dbk_p','dbk_kc','dbk_ts'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});setTimeout(function(){location.reload()},500)}
