@@ -12,19 +12,18 @@ Status: confirmed findings documented; backend remediation is not complete. This
 
 ## Confirmed backend findings (complete Code.gs supplied by the owner)
 
-The owner confirmed that the supplied Apps Script code is the entire `Code.gs`; no additional `doPost`, signup, or activity-log handlers exist in that file.
+The owner confirmed that the supplied Apps Script code is the entire `Code.gs`; no additional `doPost`, signup, or activity-log handlers exist in that file. The latest supplied version declares `const K_B64` and returns `K_B64`; the earlier reported `K` / `K_B64` mismatch does **not** apply to this version and is withdrawn.
 
-1. **Critical variable mismatch:** the code declares `const K` but returns `K_B64` after successful PIN verification. In the supplied complete file, `K_B64` is not declared. The successful-login path therefore throws a reference error and falls into the catch block, returning the generic failure response. This must be corrected only after confirming the intended key variable and matching encrypted payload.
-2. **PINs are stored and compared as plaintext.** The code reads the PIN directly from the users sheet and compares it with the submitted PIN. No salted password hash is present.
-3. **Login credentials are accepted through GET query parameters.** The mobile number, PIN, and device value are read from `e.parameter`, exposing credentials to URL logging and diagnostics.
-4. **The code has a five-attempt counter but no visible recovery workflow.** After the threshold, the account remains locked until the sheet value is manually changed/reset; no expiry or admin reset function is included in this file.
-5. **No signup or activity-log server handler exists in this complete file.** The frontend calls signup and activity-log actions, but this Apps Script file only defines `doGet` for login. Those frontend operations cannot be considered implemented by this backend.
-6. **Device binding is not strong authentication.** The device value is supplied by the client and can be imitated or altered.
-7. **The app key is returned to the authenticated browser.** Treat it as available to an authenticated client, not as a permanent secret.
+1. **PINs are stored and compared as plaintext.** The code reads the PIN directly from the users sheet and compares it with the submitted PIN. No salted password hash is present.
+2. **Login credentials are accepted through GET query parameters.** The mobile number, PIN, and device value are read from `e.parameter`, exposing credentials to URL logging and diagnostics.
+3. **The code has a five-attempt counter but no visible recovery workflow.** After the threshold, the account remains locked until the sheet value is manually changed/reset; no expiry or admin reset function is included in this file.
+4. **No signup or activity-log server handler exists in this complete file.** The frontend calls signup and activity-log actions, but this Apps Script file only defines `doGet` for login. Those frontend operations cannot be considered implemented by this backend.
+5. **Device binding is not strong authentication.** The device value is supplied by the client and can be imitated or altered.
+6. **The app key is returned to the authenticated browser.** Treat it as available to an authenticated client, not as a permanent secret.
 
 ## Required remediation (coordinated changes)
 
-1. Resolve the `K` / `K_B64` mismatch and verify the key against the encrypted application payload. Do not guess, rotate, or replace the key independently.
+1. Keep the existing `K_B64` value unchanged unless the encrypted application payload is deliberately re-encrypted and verified with a matching replacement key.
 2. Add a server-side POST API for authentication, signup, and activity logging; migrate the frontend and backend together. Do not remove the existing GET flow until the replacement is tested against the active deployment.
 3. Replace plaintext PIN storage with salted password verifiers using a suitable password-hashing approach. Never store or log raw PINs.
 4. Remove persistent PIN storage and automatic login based on a saved PIN. Design and test offline access separately so it does not silently bypass server-side revocation.
