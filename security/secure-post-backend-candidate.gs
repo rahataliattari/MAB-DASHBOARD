@@ -16,9 +16,8 @@
  *    value used in column D (case/whitespace normalized at comparison).
  *    If this property is missing, every login is denied.
  *
- * This candidate implements LOGIN only. It intentionally does not implement
- * signup or activity logging because those handlers were not present in the
- * complete Code.gs supplied for the audit.
+ * This review candidate includes POST login and pending-signup handlers.
+ * It is not production-ready until frontend/API and runtime tests pass.
  */
 const DEF_GRACE = 3;
 const MAX_FAILS = 5;
@@ -166,22 +165,26 @@ function mabSignup_(p) {
   const n = mabNormMobile_(p.n);
   const name = String(p.nm || '').trim();
   const pin = String(p.p || '').trim();
-  if (!/^[0-9]{10}$/.test(n) || name.length < 2 || name.length > 80 || name.indexOf('<') >= 0 || name.indexOf('>') >= 0 || !/^[0-9]{4,8}$/.test(pin)) return mabJson_({ok:false,r:'request'});
+  if (!/^[0-9]{10}$/.test(n) || name.length < 2 || name.length > 80 || /[<>\\u0000-\\u001F\\u007F]/.test(name) || !/^[0-9]{4,8}$/.test(pin)) return mabJson_({ok:false,r:'request'});
   const props = PropertiesService.getScriptProperties();
   const pepper = props.getProperty('PIN_PEPPER');
   const pending = String(props.getProperty('MAB_PENDING_STATUS') || '').trim();
   const approved = String(props.getProperty('MAB_APPROVED_STATUS') || '').trim();
   const rejected = String(props.getProperty('MAB_REJECTED_STATUS') || '').trim();
-  if (!pepper || pepper.length < 32 || !pending || pending.toLowerCase() === approved.toLowerCase() || pending.toLowerCase() === rejected.toLowerCase()) return mabJson_({ok:false,r:'server'});
+  if (!pepper || pepper.length < 32 || !pending || !approved || !rejected || pending.toLowerCase() === approved.toLowerCase() || pending.toLowerCase() === rejected.toLowerCase() || approved.toLowerCase() === rejected.toLowerCase()) return mabJson_({ok:false,r:'server'});
   const S = mabSheet_(), u = S.u, last = u.getLastRow();
   const rows = last < 2 ? [] : u.getRange(2,1,last-1,1).getDisplayValues();
-  if (rows.some(r => mabNormMobile_(r[0]) === n)) return mabJson_({ok:false,r:'exists'});
+  // Use the same generic public response for duplicate and invalid signup attempts
+  // to avoid revealing whether a mobile number already has an account.
+  if (rows.some(r => mabNormMobile_(r[0]) === n)) return mabJson_({ok:false,r:'request'});
   const audit = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('سیکیورٹی لاگ');
   if (!audit || audit.getLastRow() < 1) return mabJson_({ok:false,r:'server'});
   const salt = Utilities.getUuid().replace(/-/g,'') + Utilities.getUuid().replace(/-/g,'');
   const hash = PIN_HASH_VERSION + '$' + salt + '$' + mabPinHash_(pin,salt,pepper);
-  audit.appendRow([new Date(),'signup_pending','******'+n.slice(-4),pending,'public_signup']);
+  audit.appendRow([new Date(),'signup_attempt','******'+n.slice(-4),'pending_review','public_signup']);
   u.appendRow([n,name,hash,pending,'','',0]);
+  SpreadsheetApp.flush();
+  audit.appendRow([new Date(),'signup_created','******'+n.slice(-4),pending,'public_signup']);
   SpreadsheetApp.flush();
   return mabJson_({ok:true,status:'pending'});
 }
