@@ -106,3 +106,13 @@ Before cutover, verify these request-body cases against the deployed test endpoi
 - `p=001234` retains leading zeroes as text.
 - A malformed percent escape returns a generic server/request failure and writes no row.
 - Duplicate keys use the first value; oversized bodies (over 4096 characters) are rejected.
+
+
+## Additional login-abuse finding: permanent account lockout
+The candidate currently preserves the existing five-failure lock rule: once column G reaches 5, login is refused until an authorized editor runs `adminUnlockUser(mobile)`. This is safer than unlimited PIN guessing, but it creates an account-denial risk: someone who knows a registered mobile number can deliberately submit five incorrect PINs and lock that user out.
+
+Do not expose the editor-only unlock function as a public web endpoint. Before production cutover, choose and approve one policy:
+1. **Timed lock:** add a dedicated lock-until timestamp column and automatically clear the lock after a defined cooldown; or
+2. **Manual lock:** keep the current behavior, but document the support process, verify identity independently, and monitor the security log.
+
+No lockout policy or sheet schema was changed in this review step. Also benchmark the 12,000-round PIN hash under concurrent logins: the current script-wide lock serializes login requests, so slow hashing can queue other users.
