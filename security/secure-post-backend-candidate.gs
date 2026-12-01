@@ -19,7 +19,7 @@
  */
 const DEF_GRACE = 3;
 const MAX_FAILS = 5;
-const PIN_HASH_VERSION = 'v1';
+const PIN_HASH_VERSION = 'v2';
 
 function mabSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -61,11 +61,19 @@ function mabConstantTimeEqual_(a, b) {
   return diff === 0;
 }
 
+// Deliberately iterated HMAC-SHA256 to make offline PIN guessing more costly.
+// This is a custom KDF, not a claim of standards-compliant PBKDF2.
+// Benchmark on the deployed Apps Script runtime before production use.
+const PIN_HASH_ROUNDS = 12000;
+
 function mabPinHash_(pin, salt, pepper) {
-  const bytes = Utilities.computeHmacSha256Signature(
+  let value = Utilities.computeHmacSha256Signature(
     String(salt) + ':' + String(pin), pepper
   );
-  return Utilities.base64Encode(bytes);
+  for (let i = 1; i < PIN_HASH_ROUNDS; i++) {
+    value = Utilities.computeHmacSha256Signature(value, pepper);
+  }
+  return Utilities.base64Encode(value);
 }
 
 function mabParsePost_(e) {
