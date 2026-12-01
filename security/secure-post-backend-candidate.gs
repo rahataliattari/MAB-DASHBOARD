@@ -120,6 +120,13 @@ function migratePinsToHash(startRow, maxRows) {
     if (!pepper || pepper.length < 32) {
       throw new Error('Set Script Property PIN_PEPPER to at least 32 characters first.');
     }
+    const preflight = auditUsersBeforePinMigration();
+    if (!preflight.ok) {
+      throw new Error(
+        'Migration blocked by read-only preflight. Resolve duplicate mobile groups, ' +
+        'invalid mobile rows, invalid PIN rows, and malformed hash rows before retrying.'
+      );
+    }
     const S = mabSheet_(), u = S.u, last = u.getLastRow();
     if (last < 2) return 'No user rows found.';
     const first = Math.max(2, Number(startRow) || 2);
@@ -278,7 +285,7 @@ function auditUsersBeforePinMigration() {
   const S = mabSheet_(), u = S.u, last = u.getLastRow();
   if (last < 2) return {ok:true, rows:0, duplicateMobileGroups:[], invalidMobileRows:[], invalidPinRows:[], blankPinRows:[]};
   const rows = u.getRange(2, 1, last - 1, 3).getDisplayValues();
-  const seen = {}, duplicates = [], invalidMobileRows = [], invalidPinRows = [], blankPinRows = [];
+  const seen = {}, duplicates = [], invalidMobileRows = [], invalidPinRows = [], invalidHashRows = [], blankPinRows = [];
   rows.forEach((r, i) => {
     const rowNo = i + 2, raw = String(r[0] || '').trim(), digits = raw.replace(/\D/g, '');
     const normalized = mabNormMobile_(raw);
@@ -286,8 +293,25 @@ function auditUsersBeforePinMigration() {
     else { if (!seen[normalized]) seen[normalized] = []; seen[normalized].push(rowNo); }
     const pin = String(r[2] || '').trim();
     if (!pin) blankPinRows.push(rowNo);
-    else if (pin.indexOf(PIN_HASH_VERSION + '$') !== 0 && !/^\d{4,8}$/.test(pin)) invalidPinRows.push(rowNo);
+    else if (pin.indexOf(PIN_HASH_VERSION + '
+}
+) === 0) {
+      const hashParts = pin.split('
+}
+);
+      if (hashParts.length !== 3 || !/^[a-f0-9]{32}$/.test(hashParts[1]) ||
+          !/^[A-Za-z0-9+/]{43}=$/.test(hashParts[2])) invalidHashRows.push(rowNo);
+    } else if (!/^\d{4,8}$/.test(pin)) invalidPinRows.push(rowNo);
   });
   Object.keys(seen).forEach(k => { if (seen[k].length > 1) duplicates.push(seen[k]); });
-  return {ok: !duplicates.length && !invalidMobileRows.length && !invalidPinRows.length, rows: rows.length, duplicateMobileGroups: duplicates, invalidMobileRows: invalidMobileRows, invalidPinRows: invalidPinRows, blankPinRows: blankPinRows, note:'Read-only; resolve flagged rows before migration.'};
+  return {
+    ok: !duplicates.length && !invalidMobileRows.length && !invalidPinRows.length && !invalidHashRows.length,
+    rows: rows.length,
+    duplicateMobileGroups: duplicates,
+    invalidMobileRows: invalidMobileRows,
+    invalidPinRows: invalidPinRows,
+    invalidHashRows: invalidHashRows,
+    blankPinRows: blankPinRows,
+    note:'Read-only; migration is blocked until all blocking findings are resolved. Blank PIN rows are skipped.'
+  };
 }
