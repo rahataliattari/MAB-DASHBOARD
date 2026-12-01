@@ -73,7 +73,15 @@ function mabParsePost_(e) {
     ? e.postData.contents : '';
   if (!raw || raw.length > 4096) return {};
   // Frontend must send application/x-www-form-urlencoded.
-  return Utilities.parseQueryString(raw);
+  const out = {};
+  raw.split('&').forEach(pair => {
+    if (!pair) return;
+    const at = pair.indexOf('=');
+    const key = decodeURIComponent((at < 0 ? pair : pair.slice(0, at)).replace(/\\+/g, ' '));
+    const value = decodeURIComponent((at < 0 ? '' : pair.slice(at + 1)).replace(/\\+/g, ' '));
+    if (!Object.prototype.hasOwnProperty.call(out, key)) out[key] = value;
+  });
+  return out;
 }
 
 /**
