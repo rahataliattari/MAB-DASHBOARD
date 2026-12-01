@@ -49,3 +49,8 @@ This change has not been deployed to the live site. GET-based telemetry transpor
 ## PIN storage remediation status
 
 The review-branch `index.html` no longer writes the entered PIN to `dbk_p`, no longer reads a saved PIN for automatic login, and clears any legacy stored PIN when the page starts. The registered mobile number may still be prefilled. This is a frontend change only; it does not change the Apps Script GET login protocol or remove the separate encrypted offline session cache. It has not been deployed to the live site.
+
+
+## Coordinated POST login cutover
+
+A review-only implementation plan is now in `security/POST-CUTOVER-PLAN.md`. It records why the backend and frontend must be switched together, why PIN hash migration cannot precede removal of the current plaintext GET handler, the Apps Script POST response/CORS test requirement, and the deployment/rollback checks. No production Apps Script deployment or live configuration was changed.
