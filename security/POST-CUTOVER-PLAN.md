@@ -65,3 +65,32 @@ Operational caution: only trusted script/spreadsheet editors should have edit ac
 
 ## PIN hash hardening update
 The review candidate now uses versioned `v2` salted, peppered, iterated HMAC-SHA256 (12,000 rounds) rather than a single fast HMAC. This is a custom key-derivation construction, not standards-compliant PBKDF2. The old candidate format `v1` is not a deployed format and is not accepted by the updated candidate; regenerate the candidate migration only after a protected backup. Benchmark login latency and Apps Script execution limits in a separate test deployment before production use. A short numeric PIN remains inherently low-entropy; use a longer random passphrase/PIN policy where feasible.
+
+
+## Signup endpoint contract — verified from current frontend
+The current signup button sends a GET request with these exact fields:
+- `a=signup`
+- `nm`: English full name (frontend validation: 3+ characters, letters/spaces)
+- `n`: Pakistani mobile in `03XXXXXXXXX` format (11 digits)
+- `p`: numeric PIN, 4–8 digits; frontend rejects simple sequences/repeated digits
+- `d`: generated 12-character device code
+- `t`: client timestamp
+
+The frontend expects JSON:
+- `{ok:true}`: show “registration successful / approval pending”, hide signup form, show WhatsApp approval prompt.
+- `{ok:false,r:'exists'}`: tell user number already registered.
+- `{ok:false,r:'full'}`: tell user registration is closed/full.
+- Any other failure: generic registration failure.
+
+The supplied complete Apps Script source has no signup handler, and its seven-column user sheet only documents mobile, name, PIN, status, device, last login, and failed attempts. It does not establish how registration capacity is configured, whether new rows are automatically pending, or what exact approval state/value is used. Therefore no signup writer has been added: guessing these rules could grant access to unapproved users or bypass the registration cap.
+
+### Required before implementing secure signup
+1. Confirm the authoritative registration-cap setting and how “full” is calculated.
+2. Confirm the exact pending/approval value stored in column D and the approval workflow.
+3. Implement signup as POST body fields `action=signup&nm=...&n=...&p=...&d=...`; ignore client timestamp for security decisions.
+4. Enforce server-side validation, duplicate-mobile check, capacity check, and pending-by-default status under a script lock. Store PIN only as the same `v2` salted/peppered hash used by login.
+5. Return only the three response shapes above; never echo the PIN or device code.
+6. Test duplicate registration, full capacity, concurrent submissions, malformed input, and approval-required login on a separate spreadsheet/deployment before cutover.
+
+### Other verified legacy endpoint
+Activity telemetry currently sends GET fields `a=log`, `n`, `d`, and `ev` (JSON event batch). It must be converted separately to POST and must not be allowed to write arbitrary user identity or privileged fields. Keep it out of the signup handler.
