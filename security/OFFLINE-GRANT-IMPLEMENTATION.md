@@ -22,7 +22,7 @@ The matching public key must be exported as SPKI DER and Base64-encoded for the 
 
 ## Verification status
 - Apps Script RSA-SHA256 API confirmed in Google's official Utilities documentation.
-- JavaScript source added; static review still required.
+- Backend and browser-verifier JavaScript syntax checks passed after fetching the committed files.
 - Apps Script signing has not been executed because no disposable Apps Script deployment/key is connected here.
 - Browser WebCrypto interoperability and Android Chrome/Edge tests have not been run.
 - No frontend integration, spreadsheet mutation, merge, or production deployment performed.
