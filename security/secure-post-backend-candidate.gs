@@ -201,7 +201,11 @@ function doPost(e) {
     if (!approvedStatus || status !== approvedStatus) {
       return mabJson_({ok:false, r:'login'});
     }
-    const fails = Number(r[6]) || 0;
+    const failText = String(r[6] == null ? '' : r[6]).trim();
+    const parsedFails = failText === '' ? 0 : Number(failText);
+    // Fail closed on corrupted counters; never let negative/fractional values bypass lockout.
+    const fails = Number.isInteger(parsedFails) && parsedFails >= 0
+      ? Math.min(parsedFails, MAX_FAILS) : MAX_FAILS;
     if (fails >= MAX_FAILS) return mabJson_({ok:false, r:'lock'});
 
     const stored = String(r[2] || '');
