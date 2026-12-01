@@ -6,6 +6,12 @@
 - The signer creates a pseudonymous subject (HMAC-SHA256 with a separate pepper), binds the grant to the supplied installation identifier, sets a hard 72-hour maximum, includes a key version and unique grant ID, and signs the exact UTF-8 JSON string.
 - The verifier checks the signature before parsing, rejects unknown key versions, malformed/oversized grants, altered claims, wrong device/subject, expiry, future issue times, grants longer than 72 hours, and detectable local clock rollback.
 
+## Backend login response integration (review candidate)
+- Successful POST login now attempts to call the Offline Grant signer only after PIN, approval, and device checks have passed.
+- The response retains the legacy `ok`, `k`, and `grace` fields and adds `offlineGrant` plus `offlineGrantStatus`.
+- If test signing properties are absent or signing fails, online login can still succeed but returns `offlineGrant: null` and `offlineGrantStatus: "unavailable"`. The client must never interpret that response as offline authorization.
+- This is candidate code only. No Apps Script runtime call has been made, and no grant has yet been issued or cryptographically verified end-to-end.
+
 ## Important integration blockers
 1. The signer is deliberately not called by `doPost/login` yet.
 2. The current frontend still expects legacy `res.k` to decrypt/open the packaged application. A signed authorization grant does not contain that decryption key and must not be treated as a replacement for it. The candidate POST backend now returns `k` from the `MAB_APP_DECRYPTION_KEY_B64` Script Property after successful authentication, but the frontend is still GET-based, so the frontend and backend are not yet a working pair.
