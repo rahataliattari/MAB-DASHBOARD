@@ -284,6 +284,44 @@ function adminUnlockUser(mobile) {
   }
 }
 
+
+/**
+ * Manual administrator device reset.
+ * Run only from Apps Script editor after independently verifying the user.
+ * This is deliberately not exposed through doGet/doPost.
+ * Example: adminResetUserDevice('3001234567')
+ */
+function adminResetUserDevice(mobile) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const n = mabNormMobile_(mobile);
+    if (n.length !== 10) throw new Error('Enter a valid 10-digit mobile number.');
+    const S = mabSheet_(), u = S.u, last = u.getLastRow();
+    if (last < 2) throw new Error('No user rows found.');
+    const rows = u.getRange(2, 1, last - 1, 7).getDisplayValues();
+    let row = -1;
+    for (let i = 0; i < rows.length; i++) {
+      if (mabNormMobile_(rows[i][0]) === n) { row = i + 2; break; }
+    }
+    if (row < 0) throw new Error('User not found.');
+    const audit = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('سیکیورٹی لاگ');
+    if (!audit || audit.getLastRow() < 1) {
+      throw new Error('Security log sheet is missing or empty; device reset refused without changes.');
+    }
+    const oldDevice = String(u.getRange(row, 5).getValue() || '');
+    const actor = Session.getActiveUser().getEmail() || 'editor-identity-unavailable';
+    // Log before mutation so a failed audit write cannot leave an unrecorded reset.
+    audit.appendRow([new Date(), 'admin_device_reset', '******' + n.slice(-4),
+      oldDevice ? 'bound_device_present' : 'no_device_bound', actor]);
+    u.getRange(row, 5).clearContent();
+    SpreadsheetApp.flush();
+    return 'Device binding reset. User must sign in again on the verified device.';
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 /**
  * Read-only preflight for PIN migration. Returns row numbers and counts only.
  * Does not modify the spreadsheet or expose PIN/mobile values.
