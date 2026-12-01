@@ -5,7 +5,7 @@ Status: confirmed findings documented; backend remediation is not complete. This
 ## Confirmed frontend findings (uploaded `index (1).html`)
 
 1. **Login credentials are sent in URL query parameters.** The login request sends the mobile number, PIN, device value, and timestamp in a GET URL. URLs can be retained in browser/network logs and intermediary diagnostics.
-2. **The PIN is persisted in browser LocalStorage.** The key `dbk_p` is written after successful login and read again for automatic login. LocalStorage is readable by scripts running on the same origin and by anyone with access to the unlocked browser profile.
+2. **PIN persistence has been removed on this review branch.** The updated `index.html` no longer saves the entered PIN or automatically logs in using a stored PIN. It clears any legacy `dbk_p` value at startup. The cached offline key/session remains in LocalStorage for the configured offline grace period and still requires separate security review.
 3. **The device binding value is generated in the browser.** It is derived from browser/device characteristics and sent by the client. It should not be treated as strong proof that the request comes from an approved physical device.
 4. **The offline key is stored client-side.** The cached app key is encrypted using a value derived in client-side JavaScript. This can discourage casual inspection but cannot protect the app from a determined user who can inspect or modify the client.
 5. **Activity telemetry still uses GET, but event labels have been privacy-hardened on this review branch.** The client still sends the mobile number, device value, and event batches to the Apps Script endpoint. The updated `index.html` no longer reads visible text, element IDs, titles, placeholders, or field names for click/focus/change labels; it sends fixed UI categories instead. Hash-change events now send the fixed value `route_change` rather than the URL fragment. This reduces accidental content collection but does not fix GET transport or verify server-side authorization/retention.
@@ -45,3 +45,7 @@ The owner confirmed that the supplied Apps Script code is the entire `Code.gs`; 
 The privacy-safe event-label change is now integrated into `index.html` on this review branch. It replaces text-derived labels with fixed UI categories and replaces the raw URL fragment with `route_change`. The companion `security/telemetry-safe-patch.js` is retained as a reference snippet only; the runtime uses the implementation in `index.html`.
 
 This change has not been deployed to the live site. GET-based telemetry transport and the missing activity-log handler in the supplied Apps Script remain unresolved.
+
+## PIN storage remediation status
+
+The review-branch `index.html` no longer writes the entered PIN to `dbk_p`, no longer reads a saved PIN for automatic login, and clears any legacy stored PIN when the page starts. The registered mobile number may still be prefilled. This is a frontend change only; it does not change the Apps Script GET login protocol or remove the separate encrypted offline session cache. It has not been deployed to the live site.
