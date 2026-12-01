@@ -10,7 +10,7 @@ deployed service.
 {"v":1,"sub":"dGVzdC1zdWJqZWN0LTAwMQ","device":"install-test-001","iat":1796155200,"exp":1796414400,"keyVersion":"test-vector-1","jti":"grantvector00000001"}
 ```
 
-- UTF-8 payload bytes: 153
+- UTF-8 payload bytes: 157
 - Algorithm: RSASSA-PKCS1-v1_5 with SHA-256
 - Signature encoding: standard Base64
 - Test clock for positive verification: `1796155200000` milliseconds
