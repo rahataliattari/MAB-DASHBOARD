@@ -262,16 +262,15 @@ function adminUnlockUser(mobile) {
       if (mabNormMobile_(rows[i][0]) === n) { row = i + 2; break; }
     }
     if (row < 0) throw new Error('User not found.');
-    const oldFails = Number(u.getRange(row, 7).getValue()) || 0;
-    u.getRange(row, 7).setValue(0);
-
-    let audit = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('سیکیورٹی لاگ');
-    if (!audit) {
-      audit = SpreadsheetApp.getActiveSpreadsheet().insertSheet('سیکیورٹی لاگ');
-      audit.appendRow(['وقت','کارروائی','موبائل (آخری 4)','پہلی کوششوں کی تعداد','ایڈمن اکاؤنٹ']);
-      audit.setFrozenRows(1);
+    // Require an existing audit sheet before changing the lockout counter.
+    // This administrative helper must never create or alter workbook structure.
+    const audit = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('سیکیورٹی لاگ');
+    if (!audit || audit.getLastRow() < 1) {
+      throw new Error('Security log sheet is missing or empty; unlock refused without changes.');
     }
+    const oldFails = Number(u.getRange(row, 7).getValue()) || 0;
     const actor = Session.getActiveUser().getEmail() || 'editor-identity-unavailable';
+    u.getRange(row, 7).setValue(0);
     audit.appendRow([new Date(), 'manual_unlock', '******' + n.slice(-4), oldFails, actor]);
     SpreadsheetApp.flush();
     return 'Unlocked. Previous failed attempts: ' + oldFails +
