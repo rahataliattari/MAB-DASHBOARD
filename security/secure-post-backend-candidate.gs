@@ -12,6 +12,9 @@
  * 1) Make a protected copy of the spreadsheet.
  * 2) Set Script Property PIN_PEPPER to a long random secret (32+ random bytes).
  * 3) Verify the backup and user list.
+ * 4) Set Script Property MAB_APPROVED_STATUS to the exact approved status
+ *    value used in column D (case/whitespace normalized at comparison).
+ *    If this property is missing, every login is denied.
  *
  * This candidate implements LOGIN only. It intentionally does not implement
  * signup or activity logging because those handlers were not present in the
@@ -184,7 +187,11 @@ function doPost(e) {
 
     const row = i + 2, r = rows[i];
     const status = String(r[3] || '').trim().toLowerCase();
-    if (status === 'بند' || status === 'block' || status === 'blocked') {
+    const approvedStatus = String(
+      PropertiesService.getScriptProperties().getProperty('MAB_APPROVED_STATUS') || ''
+    ).trim().toLowerCase();
+    // Fail closed: only the explicitly configured approved status can log in.
+    if (!approvedStatus || status !== approvedStatus) {
       return mabJson_({ok:false, r:'login'});
     }
     const fails = Number(r[6]) || 0;
