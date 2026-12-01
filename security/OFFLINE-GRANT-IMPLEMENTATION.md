@@ -51,6 +51,13 @@ The matching public key must be exported as SPKI DER and Base64-encoded for the 
 - No frontend integration, spreadsheet mutation, merge, or production deployment performed.
 
 
+## Isolated frontend POST client added
+- Added `security/post-login-client.js`. It sends credentials only in an HTTPS POST body, never in a URL, and never falls back to GET or the legacy `config.server` value.
+- It requires the caller to explicitly provide the isolated test endpoint, mobile, PIN, device ID, and public-key map.
+- It preserves the existing application-key response contract and reports `offlineGrantStored` separately; a successful online login without a verified grant is not treated as offline-authorized.
+- This file is not loaded by the live frontend. The main `index.html`, `config.json`, and production Apps Script endpoint have not been changed.
+- Remaining blockers: test deployment URL, disposable RSA key pair and Script Properties, Apps Script runtime execution, CORS/browser response readability, then Android browser verification. Only after these pass can a separate frontend integration patch be safely proposed.
+
 ## Frontend cutover blocker confirmed (2026-12-01)
 - The current branch `config.json` contains only `server`, and that value is an existing Google Apps Script `/exec` endpoint.
 - The frontend `go(n,p)` currently sends credentials by GET to that configured endpoint.
