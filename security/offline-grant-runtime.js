@@ -37,12 +37,15 @@
     if (!result.ok) return result;
     var saved = write(GRANT_KEY, JSON.stringify(grant));
     var seen = write(SEEN_KEY, String(result.lastSeenMs));
-    if (!saved || !seen) return {ok:false, reason:'storage_unavailable'};
+    if (!saved || !seen) { clear(); return {ok:false, reason:'storage_unavailable'}; }
     return {ok:true, claims:result.claims};
   }
 
   async function check(options) {
     options = options || {};
+    if (!root.MABOfflineGrant || typeof root.MABOfflineGrant.verify !== 'function') {
+      return {ok:false, reason:'verifier_unavailable'};
+    }
     var raw = read(GRANT_KEY);
     if (!raw) return {ok:false, reason:'grant_missing'};
     var grant;
