@@ -35,3 +35,11 @@ The matching public key must be exported as SPKI DER and Base64-encoded for the 
 - Apps Script signing has not been executed because no disposable Apps Script deployment/key is connected here.
 - Browser WebCrypto interoperability and Android Chrome/Edge tests have not been run.
 - No frontend integration, spreadsheet mutation, merge, or production deployment performed.
+
+
+## Frontend cutover blocker confirmed (2026-12-01)
+- The current branch `config.json` contains only `server`, and that value is an existing Google Apps Script `/exec` endpoint.
+- The frontend `go(n,p)` currently sends credentials by GET to that configured endpoint.
+- Changing `go(n,p)` directly to POST would send the new request to the currently configured endpoint, not to a verified isolated test deployment. The owner has not supplied an isolated POST deployment URL, and production must not be modified.
+- Therefore the frontend cutover is intentionally blocked until a separate test Apps Script deployment URL is supplied and configured as a distinct endpoint (for example `postServer`). Do not silently repoint `server`, and do not add a GET fallback for PIN authentication.
+- The existing `res.k` handling and encrypted bundle launch must remain intact after a successful POST response. No frontend change or live endpoint request was made in this step.
