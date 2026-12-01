@@ -8,10 +8,19 @@
 
 ## Important integration blockers
 1. The signer is deliberately not called by `doPost/login` yet.
-2. The current frontend still expects legacy `res.k` to decrypt/open the packaged application. A signed authorization grant does not contain that decryption key and must not be treated as a replacement for it. The candidate POST backend currently returns no `k`, so the frontend and backend are not yet a working pair.
+2. The current frontend still expects legacy `res.k` to decrypt/open the packaged application. A signed authorization grant does not contain that decryption key and must not be treated as a replacement for it. The candidate POST backend now returns `k` from the `MAB_APP_DECRYPTION_KEY_B64` Script Property after successful authentication, but the frontend is still GET-based, so the frontend and backend are not yet a working pair.
 3. The frontend still performs login by GET with credentials in the URL; the POST candidate is not yet connected to it.
 4. A client-supplied/fingerprinted device ID is a soft binding only. It is not hardware-backed; copied browser storage may copy the identifier and grant.
 5. Offline revocation cannot take effect until the client reconnects. Clock rollback detection based on local state is best-effort only.
+
+## Legacy application decryption-key compatibility
+The POST login candidate now preserves the legacy `res.k` response contract:
+- Set Script Property `MAB_APP_DECRYPTION_KEY_B64` to the existing 32-byte secretbox key that was previously held in `K_B64`.
+- The candidate validates standard Base64 and requires exactly 32 decoded bytes.
+- The key is returned as `k` only after successful POST authentication, alongside `grace`.
+- This key is required by the existing encrypted app bundle; it is separate from the signed Offline Grant.
+- Because the browser must receive this key to decrypt the app, it cannot be treated as a secret from an authorized user or as DRM. Keep it out of HTML, Git, logs, and public documentation.
+- The value supplied in the chat was redacted, so no production key was copied or committed. The Script Property must be configured only in an isolated test deployment after verifying the original key from the owner's Apps Script project.
 
 ## Required Script Properties for an isolated test deployment
 - `MAB_OFFLINE_PRIVATE_KEY_PEM`: disposable RSA private key in PKCS#8 PEM format.
