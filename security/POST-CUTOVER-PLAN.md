@@ -1,0 +1,43 @@
+# Secure Login POST Cutover — implementation plan
+
+## Status
+Design/review note only. Do not paste or deploy this file as the active Apps Script yet.
+The current production frontend still calls doGet for login and signup. The supplied complete Code.gs has only doGet; it does not include signup or activity-log handlers.
+
+## Why this must be a coordinated cutover
+- Current login sends mobile, PIN and device ID in the query string.
+- Current sheet stores PIN in plaintext.
+- The current doGet compares the submitted PIN directly to the sheet value.
+- If PINs are migrated to hashes before the frontend/backend are switched together, the current GET login will stop working.
+- Apps Script ContentService POST response behavior must be tested from the actual GitHub Pages origin before switching the live frontend. A successful POST request alone is not proof that the browser can read its JSON response.
+
+## Required backend changes
+1. Add a doPost handler that reads only POST body parameters; do not accept credentials from query parameters.
+2. Store PINs as salted, keyed hashes, not plaintext. Keep the pepper in Script Properties, not in Code.gs or the browser.
+3. Provide a one-time migration that converts every existing PIN to a salted hash under a script lock. Verify row counts and take a protected spreadsheet backup first.
+4. Keep the current five-failure lockout, but add an administrator-controlled reset procedure and audit trail.
+5. Validate mobile, PIN, device and action lengths; return generic login failures so callers cannot enumerate registered numbers.
+6. Remove the old credential-bearing doGet path at cutover. Do not leave a fallback that accepts PINs in URLs.
+7. Keep the signup flow disabled until a matching POST signup handler is implemented. The supplied Code.gs does not contain one.
+8. Do not return K_B64 as a long-term secret. It is delivered to the browser and must be treated as client-visible material. Plan a separate offline-key/session redesign.
+
+## Frontend cutover
+- Replace login fetch query parameters with a POST body using a simple form encoding (avoid JSON preflight unless the endpoint is proven to support it).
+- Never put PIN, mobile, device ID, or event payloads in the URL.
+- Do not switch to `mode: no-cors`: an opaque response cannot be parsed or reliably authenticated.
+- Test the real Apps Script deployment from the deployed GitHub Pages origin on Android Chrome/Edge.
+- Verify success, wrong PIN, blocked user, five failed attempts, device mismatch, offline mode, and server outage.
+- Inspect browser network logs and confirm credentials are absent from all request URLs.
+- Only after these tests pass should the new Apps Script deployment URL be published in config.json.
+
+## Required deployment sequence
+1. Back up the active spreadsheet and current Apps Script deployment.
+2. Prepare and review the complete replacement Code.gs, including login and any required signup/activity endpoints.
+3. Test POST response readability from the real web origin using a separate test deployment and test account.
+4. Deploy the backend candidate.
+5. In one controlled release, switch frontend and config.json to the candidate.
+6. Migrate existing PINs and verify all account states.
+7. Remove old deployment access after successful validation.
+
+## Current safe decision
+Keep the existing GET login unchanged on the live site until the complete replacement backend and frontend are tested together. The draft PR must remain unmerged.
