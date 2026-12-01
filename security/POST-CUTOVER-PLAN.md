@@ -41,3 +41,17 @@ The current production frontend still calls doGet for login and signup. The supp
 
 ## Current safe decision
 Keep the existing GET login unchanged on the live site until the complete replacement backend and frontend are tested together. The draft PR must remain unmerged.
+
+
+## Candidate added to this review branch
+A review-only implementation now exists at `security/secure-post-backend-candidate.gs`.
+It adds a POST-only login handler, form-body parsing, salted HMAC-SHA256 PIN hashes using a Script Property pepper, a one-time PIN migration routine, generic login failures, and a GET handler that refuses authentication.
+
+Important limitations:
+- This is a candidate, not a deployed backend.
+- It intentionally does not return the legacy `K_B64`; the old frontend therefore cannot use it as a drop-in replacement.
+- Signup and activity logging are not implemented because their server-side contracts were not supplied.
+- The five-attempt lock remains until a separately controlled admin reset/audit workflow is implemented.
+- Apps Script cross-origin POST response readability remains unverified. A browser test from the actual GitHub Pages origin is mandatory.
+- Do not run `migratePinsToHash()` until a protected spreadsheet backup exists and `PIN_PEPPER` has been securely set in Script Properties.
+- Do not deploy this candidate or change the production deployment URL yet.
