@@ -55,3 +55,9 @@ Important limitations:
 - Apps Script cross-origin POST response readability remains unverified. A browser test from the actual GitHub Pages origin is mandatory.
 - Do not run `migratePinsToHash()` until a protected spreadsheet backup exists and `PIN_PEPPER` has been securely set in Script Properties.
 - Do not deploy this candidate or change the production deployment URL yet.
+
+
+## Administrator lockout recovery added
+The candidate now includes `adminUnlockUser(mobile)`. It is a manual Apps Script-editor function (not a web endpoint), resets the selected user's failed-attempt counter, and appends a masked-mobile audit record to the `سیکیورٹی لاگ` sheet with timestamp, previous failure count, and executing account when Google exposes it.
+
+Operational caution: only trusted script/spreadsheet editors should have edit access. If Apps Script cannot identify the executing account, the audit row explicitly records that limitation; it does not claim a verified administrator identity.
