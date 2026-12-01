@@ -49,7 +49,7 @@ It adds a POST-only login handler, form-body parsing, salted HMAC-SHA256 PIN has
 
 Important limitations:
 - This is a candidate, not a deployed backend.
-- It intentionally does not return the legacy `K_B64`; the old frontend therefore cannot use it as a drop-in replacement.
+- It now returns the legacy `k` response field from Script Property `MAB_APP_DECRYPTION_KEY_B64` after successful POST authentication. This preserves that response field, but does not make the candidate a drop-in replacement: the live frontend still sends GET and the candidate rejects GET authentication.
 - Signup and activity logging are not implemented because their server-side contracts were not supplied.
 - The five-attempt lock remains until a separately controlled admin reset/audit workflow is implemented.
 - Apps Script cross-origin POST response readability remains unverified. A browser test from the actual GitHub Pages origin is mandatory.
@@ -105,7 +105,7 @@ Before cutover, verify these request-body cases against the deployed test endpoi
 - `n=03001234567` retains leading zeroes as text.
 - `p=001234` retains leading zeroes as text.
 - A malformed percent escape returns a generic server/request failure and writes no row.
-- Duplicate keys use the first value; oversized bodies (over 4096 characters) are rejected.
+- Duplicate keys are rejected (not first-value-wins); oversized bodies (over 4096 characters) are rejected.
 
 
 ## Additional login-abuse finding: permanent account lockout
