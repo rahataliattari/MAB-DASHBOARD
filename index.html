@@ -179,16 +179,14 @@ function AG(c){
 var LIM=30*60*1000,WARN=LIM-60000,buf=[],last=Date.now(),bar=null,out=false,pv='',pt=0;
 function now(){return Math.floor(Date.now()/1000)}
 function lg(a,x){if(buf.length<300)buf.push({t:now(),a:a,x:String(x||'').slice(0,80)})}
-function lab(el){var s='';try{var k=el.closest?el.closest('button,a,[role=button],[onclick],label,li,tr,summary,select,input,textarea,.tab,.card,div'):el;k=k||el;var tg=k.tagName;
-if(tg=='INPUT'||tg=='TEXTAREA'||tg=='SELECT'){s='field: '+(k.getAttribute('aria-label')||k.name||k.id||k.placeholder||tg)}
-else s=k.getAttribute('aria-label')||k.title||k.innerText||k.id||tg}catch(e){s=''}return String(s).replace(/\s+/g,' ').trim().slice(0,60)}
+function lab(el){try{var k=el&&el.closest?el.closest('button,a,[role=button],input,textarea,select,label'):el;k=k||el;var tg=k&&k.tagName;if(tg=='INPUT'||tg=='TEXTAREA')return 'form_control';if(tg=='SELECT')return 'select_control';if(tg=='BUTTON'||(k&&k.getAttribute&&k.getAttribute('role')=='button'))return 'button';if(tg=='A')return 'link';if(tg=='LABEL')return 'form_label';return 'ui_element'}catch(e){return 'ui_element'}}
 function flush(){if(!c.u||!buf.length)return;while(buf.length){var b=buf.splice(0,10);try{fetch(c.u+(c.u.indexOf('?')>0?'&':'?')+'a=log&n='+encodeURIComponent(c.n)+'&d='+encodeURIComponent(c.d)+'&ev='+encodeURIComponent(JSON.stringify(b)),{mode:'no-cors',keepalive:true,cache:'no-store'})}catch(e){}}}
 function touch(){last=Date.now();if(bar){bar.remove();bar=null}}
 ['pointerdown','touchstart','touchmove','keydown','scroll','input','wheel','mousemove'].forEach(function(e){document.addEventListener(e,touch,{capture:true,passive:true})});
 document.addEventListener('click',function(e){var l=lab(e.target),n=Date.now();if(l&&(l!==pv||n-pt>400)){lg('click',l);pv=l;pt=n}},true);
 document.addEventListener('change',function(e){var t=e.target;if(t&&(t.tagName=='SELECT'||t.type=='checkbox'||t.type=='radio'))lg('change',lab(t))},true);
 document.addEventListener('focusin',function(e){var t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))lg('field',lab(t))},true);
-window.addEventListener('hashchange',function(){lg('page',location.hash)});
+window.addEventListener('hashchange',function(){lg('page','route_change')});
 document.addEventListener('visibilitychange',function(){if(document.hidden){lg('background','');flush()}else{lg('foreground','');chk()}});
 window.addEventListener('pagehide',function(){flush()});
 function logout(){if(out)return;out=true;lg('auto_logout','30 min inactive');flush();['dbk_n','dbk_p','dbk_kc','dbk_ts'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});setTimeout(function(){location.reload()},500)}
@@ -204,19 +202,19 @@ async function go(n,p){err('⏳ چیک ہو رہا ہے...');let res=null;
 try{const u=await server();if(!u){err('⚠️ سرور کی ترتیب (config.json) نہیں ملی۔');return}const c=new AbortController();setTimeout(()=>c.abort(),12000);const r=await fetch(u+(u.indexOf('?')>0?'&':'?')+'n='+encodeURIComponent(n)+'&p='+encodeURIComponent(p)+'&d='+DC+'&t='+Date.now(),{redirect:'follow',cache:'no-store',signal:c.signal});res=await r.json()}catch(e){res=null}
 if(!res){offline();return}
 if(!res.ok){['dbk_kc','dbk_ts','dbk_p'].forEach(k=>ls(k,null));err(MSG[res.r]||'🚫 اجازت نہیں ملی۔');return}
-const K=b64(res.k);try{const nn=nacl.randomBytes(24),bx=nacl.secretbox(K,nn,ck()),o=new Uint8Array(24+bx.length);o.set(nn);o.set(bx,24);ls('dbk_kc',B64(o));ls('dbk_ts',String(Date.now()));ls('dbk_gr',String(res.grace));ls('dbk_n',n);ls('dbk_p',p)}catch(e){}
+const K=b64(res.k);try{const nn=nacl.randomBytes(24),bx=nacl.secretbox(K,nn,ck()),o=new Uint8Array(24+bx.length);o.set(nn);o.set(bx,24);ls('dbk_kc',B64(o));ls('dbk_ts',String(Date.now()));ls('dbk_gr',String(res.grace));ls('dbk_n',n);ls('dbk_p',null)}catch(e){}
 if(!launch(K))err('ایپ ڈیکرپٹ نہیں ہو سکی۔')}
 server();
 function tab(m){const sg=m==2;$('sbt').textContent=sg?'نیا اکاؤنٹ بنائیں — منظوری کے بعد ایپ کھلے گی':'اپنے رجسٹرڈ نمبر اور پن سے داخل ہوں';$('sg').style.display=sg?'':'none';$('lg').style.display=sg?'none':'';$('mb').style.display=sg?'none':'';$('sb').style.display=sg?'':'none';$('lkb').style.display=sg?'none':'';$('cg').style.display=sg?'':'none';$('lt').style.display=sg?'none':'';$('sw').style.display='none';$('t1').className=sg?'':'on';$('t2').className=sg?'on':'';$('t1').setAttribute('aria-selected',String(!sg));$('t2').setAttribute('aria-selected',String(sg));err('')}
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);tab(2);$('sn').addEventListener('input',function(){const v=this.value.replace(/[^A-Za-z ]/g,'').replace(/ {2,}/g,' ');if(v!==this.value)this.value=v});
 $('sb').onclick=async()=>{const nm=$('sn').value.trim(),n=$('su').value.trim(),p=$('sp').value.trim(),q=$('sq').value.trim();
 if(!/^[A-Za-z]+( [A-Za-z]+)*$/.test(nm)||nm.length<3){err('نام صرف انگلش حروف میں لکھیں (اردو یا 123 نہیں)');return}if(!/^03\d{9}$/.test(n)){err('موبائل نمبر 0 سے شروع ہو کر پورے 11 ہندسوں کا ہو (03XXXXXXXXX)');return}if(!/^\d{4,8}$/.test(p)){err('پن 4 سے 8 ہندسوں کا ہونا چاہیے');return}if(p!==q){err('دونوں پن ایک جیسے نہیں ہیں');return}if(weak(p)){err('پن بہت آسان ہے (جیسے 1234 یا 1111)۔ کوئی مضبوط پن چنیں');return}if(!$('ag').checked){err('رجسٹریشن کے لیے شرائط و ضوابط اور پرائیویسی پالیسی سے اتفاق ضروری ہے');return}
-err('⏳ رجسٹریشن ہو رہی ہے...');let res=null;try{const u=await server();if(!u){err('⚠️ سرور کی ترتیب (config.json) نہیں ملی۔');return}const c=new AbortController();setTimeout(()=>c.abort(),12000);const r=await fetch(u+(u.indexOf('?')>0?'&':'?')+'a=signup&nm='+encodeURIComponent(nm)+'&n='+encodeURIComponent(n)+'&p='+encodeURIComponent(p)+'&d='+DC+'&t='+Date.now(),{redirect:'follow',cache:'no-store',signal:c.signal});res=await r.json()}catch(e){}
+err('⏳ رجسٹریشن ہو رہی ہے...');let res=null;try{const u=await server();if(!u){err('⚠️ سرور کی ترتیب (config.json) نہیں ملی۔');return}const c=new AbortController();setTimeout(()=>c.abort(),12000);const body=new URLSearchParams({action:'signup',nm:nm,n:n,p:p,d:DC}).toString();const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:body,redirect:'follow',cache:'no-store',signal:c.signal});res=await r.json()}catch(e){}
 if(!res){err('📵 انٹرنیٹ نہیں ہے یا سرور نہیں مل رہا۔ دوبارہ کوشش کریں۔');return}
 if(res.ok){err('✅ رجسٹریشن ہو گئی۔ منظوری کے بعد اسی نمبر اور پن سے لاگ ان کریں۔');$('sb').style.display='none';$('sw').style.display='';$('sw').onclick=()=>{const c='923134182526';location.href='https://wa.me/'+c+'?text='+encodeURIComponent(tag('📝 نئی رجسٹریشن (منظوری درکار)',nm,n)+'\nالسلام علیکم! میں نے ایپ میں رجسٹریشن کی ہے، برائے مہربانی منظور کر دیں۔')};$('su').value=n;return}
-err(res.r=='exists'?'ℹ️ یہ نمبر پہلے سے رجسٹر ہے۔ لاگ ان کریں۔':res.r=='full'?'⚠️ رجسٹریشن ابھی بند ہے۔ ایپ دینے والے سے رابطہ کریں۔':'❌ رجسٹریشن نہیں ہو سکی۔ معلومات چیک کریں۔')};
+err('❌ رجسٹریشن مکمل نہیں ہو سکی۔ معلومات درست کریں یا کچھ دیر بعد دوبارہ کوشش کریں۔')};
 $('fg').onclick=()=>{const c='923134182526',n=$('nu').value.trim();if(!c){err('رابطہ نمبر ابھی مقرر نہیں۔ ایپ دینے والے سے براہ راست رابطہ کریں۔');return}open('https://wa.me/'+c+'?text='+encodeURIComponent(tag('🔑 پن بھول گیا ہوں','',n)+'\nالسلام علیکم! میں اپنا پن بھول گیا ہوں، براہ کرم مدد کریں۔'),'_blank')};
-$('lo').onclick=()=>{if(!ls('dbk_n')&&!ls('dbk_kc')){err('اس موبائل پر کوئی لاگ ان محفوظ نہیں ہے۔');return}if(!confirm('اس موبائل سے لاگ آؤٹ کریں؟ محفوظ نمبر اور پن ہٹ جائیں گے۔'))return;['dbk_n','dbk_p','dbk_kc','dbk_ts'].forEach(k=>ls(k,null));$('nu').value='';$('pi').value='';$('lo').style.display='none';err('✅ لاگ آؤٹ ہو گیا۔')};
+$('lo').onclick=()=>{if(!ls('dbk_n')&&!ls('dbk_kc')){err('اس موبائل پر کوئی لاگ ان محفوظ نہیں ہے۔');return}if(!confirm('اس موبائل سے لاگ آؤٹ کریں؟ محفوظ نمبر اور آف لائن سیشن ہٹ جائے گا۔'))return;['dbk_n','dbk_p','dbk_kc','dbk_ts'].forEach(k=>ls(k,null));$('nu').value='';$('pi').value='';$('lo').style.display='none';err('✅ لاگ آؤٹ ہو گیا۔')};
 $('mb').onclick=()=>{const n=$('nu').value.trim(),p=$('pi').value.trim();if(!n||!p){err('نمبر اور پن دونوں لکھیں');return}if(!/^03\d{9}$/.test(n)){err('موبائل نمبر 0 سے شروع ہو کر پورے 11 ہندسوں کا ہو (03XXXXXXXXX)');return}return go(n,p)};
 
 function weak(p){return /^(\d)\1+$/.test(p)||'01234567890'.includes(p)||'09876543210'.includes(p)}
@@ -233,5 +231,5 @@ $('pt1').onclick=()=>pw('t');$('pt2').onclick=()=>pw('p');$('pdx').onclick=pc;$(
 [['nu','mb'],['pi','mb'],['sn','sb'],['su','sb'],['sp','sb'],['sq','sb']].forEach(([i,b])=>$(i).addEventListener('keydown',e=>{if(e.key=='Enter')$(b).click()}));
 ['mb','sb'].forEach(id=>{const b=$(id),h=b.onclick;b.onclick=async function(){if(b.disabled)return;b.disabled=true;try{await h()}finally{b.disabled=false}}});
 pw('t');
-const n0=ls('dbk_n'),p0=ls('dbk_p');if(n0&&p0){$('nu').value=n0;go(n0,p0)}
+const n0=ls('dbk_n');ls('dbk_p',null);if(n0){$('nu').value=n0}
 })();</script></body></html>
