@@ -197,3 +197,44 @@ function doPost(e) {
 function doGet() {
   return mabJson_({ok:false, r:'post_required'});
 }
+
+
+/**
+ * Manual administrator unlock.
+ * Run only from the Apps Script editor by an authorized spreadsheet/script
+ * editor after independently verifying the user's identity.
+ * Example: adminUnlockUser('3001234567')
+ * This function is not exposed through doGet/doPost.
+ */
+function adminUnlockUser(mobile) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const n = mabNormMobile_(mobile);
+    if (n.length !== 10) throw new Error('Enter a valid 10-digit mobile number.');
+    const S = mabSheet_(), u = S.u, last = u.getLastRow();
+    if (last < 2) throw new Error('No user rows found.');
+    const rows = u.getRange(2, 1, last - 1, 7).getDisplayValues();
+    let row = -1;
+    for (let i = 0; i < rows.length; i++) {
+      if (mabNormMobile_(rows[i][0]) === n) { row = i + 2; break; }
+    }
+    if (row < 0) throw new Error('User not found.');
+    const oldFails = Number(u.getRange(row, 7).getValue()) || 0;
+    u.getRange(row, 7).setValue(0);
+
+    let audit = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('سیکیورٹی لاگ');
+    if (!audit) {
+      audit = SpreadsheetApp.getActiveSpreadsheet().insertSheet('سیکیورٹی لاگ');
+      audit.appendRow(['وقت','کارروائی','موبائل (آخری 4)','پہلی کوششوں کی تعداد','ایڈمن اکاؤنٹ']);
+      audit.setFrozenRows(1);
+    }
+    const actor = Session.getActiveUser().getEmail() || 'editor-identity-unavailable';
+    audit.appendRow([new Date(), 'manual_unlock', '******' + n.slice(-4), oldFails, actor]);
+    SpreadsheetApp.flush();
+    return 'Unlocked. Previous failed attempts: ' + oldFails +
+      '. Actor recorded as: ' + actor;
+  } finally {
+    lock.releaseLock();
+  }
+}
