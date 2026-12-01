@@ -271,7 +271,22 @@ function doPost(e) {
     } catch (_) {
       return mabJson_({ok:false, r:'server'});
     }
-    return mabJson_({ok:true, k:appKeyB64, grace:grace});
+    // Issue a signed offline grant only after successful PIN, approval, and device checks.
+    // If the signer is not configured in this isolated test environment, keep online
+    // login available but explicitly withhold offline authorization.
+    let offlineGrant = null;
+    try {
+      offlineGrant = mabIssueOfflineGrant_(n, device);
+    } catch (_) {
+      offlineGrant = null;
+    }
+    return mabJson_({
+      ok:true,
+      k:appKeyB64,
+      grace:grace,
+      offlineGrant:offlineGrant,
+      offlineGrantStatus:offlineGrant ? 'issued' : 'unavailable'
+    });
   } catch (err) {
     return mabJson_({ok:false, r:'server'});
   } finally {
