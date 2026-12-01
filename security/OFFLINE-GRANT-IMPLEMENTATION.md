@@ -7,7 +7,7 @@
 - The verifier checks the signature before parsing, rejects unknown key versions, malformed/oversized grants, altered claims, wrong device/subject, expiry, future issue times, grants longer than 72 hours, and detectable local clock rollback.
 
 ## Backend login response integration (review candidate)
-- Successful POST login now attempts to call the Offline Grant signer only after PIN, approval, and device checks have passed.
+- Successful POST login attempts to call the Offline Grant signer only after PIN, approval, and device checks have passed.
 - The response retains the legacy `ok`, `k`, and `grace` fields and adds `offlineGrant` plus `offlineGrantStatus`.
 - If test signing properties are absent or signing fails, online login can still succeed but returns `offlineGrant: null` and `offlineGrantStatus: "unavailable"`. The client must never interpret that response as offline authorization.
 - This is candidate code only. No Apps Script runtime call has been made, and no grant has yet been issued or cryptographically verified end-to-end.
@@ -21,7 +21,7 @@
 - Browser storage is user-controlled and copyable. The adapter does not provide hardware-backed protection and is not yet wired into the existing app's `offline()` / `go()` functions.
 
 ## Important integration blockers
-1. The signer is deliberately not called by `doPost/login` yet.
+1. The `doPost/login` handler now attempts to call the signer after successful PIN, approval, and device checks. This call is conditional on the three signer Script Properties being configured; a signing error is caught and the response explicitly reports `offlineGrantStatus: unavailable`.
 2. The current frontend still expects legacy `res.k` to decrypt/open the packaged application. A signed authorization grant does not contain that decryption key and must not be treated as a replacement for it. The candidate POST backend now returns `k` from the `MAB_APP_DECRYPTION_KEY_B64` Script Property after successful authentication, but the frontend is still GET-based, so the frontend and backend are not yet a working pair.
 3. The frontend still performs login by GET with credentials in the URL; the POST candidate is not yet connected to it.
 4. A client-supplied/fingerprinted device ID is a soft binding only. It is not hardware-backed; copied browser storage may copy the identifier and grant.
