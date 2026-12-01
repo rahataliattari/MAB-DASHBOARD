@@ -116,3 +116,11 @@ Do not expose the editor-only unlock function as a public web endpoint. Before p
 2. **Manual lock:** keep the current behavior, but document the support process, verify identity independently, and monitor the security log.
 
 No lockout policy or sheet schema was changed in this review step. Also benchmark the 12,000-round PIN hash under concurrent logins: the current script-wide lock serializes login requests, so slow hashing can queue other users.
+
+
+## Offline-session review: localStorage wrapping is not a strong device boundary
+Static inspection of the current frontend shows that the plaintext PIN is no longer retained in localStorage, which is a positive change. However, the offline session still stores a wrapped copy of the application key in `dbk_kc`. The wrapping key is deterministically derived in browser JavaScript from a browser/device fingerprint and a client-side salt; the encrypted application bundle and related constants are also delivered to the browser.
+
+This is obfuscation and local tamper resistance at best, not a hardware-backed secret or reliable device authentication. A technically capable user who can inspect the delivered JavaScript and localStorage can reproduce the derivation and recover the wrapped key. The browser fingerprint can also change after browser/device updates, causing legitimate offline access to fail.
+
+**Cutover requirement:** do not describe the current grace-period session as strong device binding or secure revocation. Before production, either accept and clearly document this as a convenience-only offline feature, or redesign it around a server-issued, short-lived signed offline grant with explicit expiry and a realistic revocation limitation. A client-only offline grant cannot be instantly revoked while the device remains offline. Test both device-change failure and storage-copy scenarios.
