@@ -200,7 +200,7 @@ function doPost(e) {
     const n = mabNormMobile_(p.n);
     const pin = String(p.p || '').trim();
     const device = String(p.d || '').trim();
-    if (!/^3\d{9}$/.test(n) || !/^\d{4,12}$/.test(pin) ||
+    if (!/^3\d{9}$/.test(n) || !/^\d{4,8}$/.test(pin) ||
         !device || device.length > 160) {
       return mabJson_({ok:false, r:'login'});
     }
