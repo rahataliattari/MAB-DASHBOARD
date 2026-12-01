@@ -61,3 +61,7 @@ Important limitations:
 The candidate now includes `adminUnlockUser(mobile)`. It is a manual Apps Script-editor function (not a web endpoint), resets the selected user's failed-attempt counter, and appends a masked-mobile audit record to the `سیکیورٹی لاگ` sheet with timestamp, previous failure count, and executing account when Google exposes it.
 
 Operational caution: only trusted script/spreadsheet editors should have edit access. If Apps Script cannot identify the executing account, the audit row explicitly records that limitation; it does not claim a verified administrator identity.
+
+
+## PIN hash hardening update
+The review candidate now uses versioned `v2` salted, peppered, iterated HMAC-SHA256 (12,000 rounds) rather than a single fast HMAC. This is a custom key-derivation construction, not standards-compliant PBKDF2. The old candidate format `v1` is not a deployed format and is not accepted by the updated candidate; regenerate the candidate migration only after a protected backup. Benchmark login latency and Apps Script execution limits in a separate test deployment before production use. A short numeric PIN remains inherently low-entropy; use a longer random passphrase/PIN policy where feasible.
