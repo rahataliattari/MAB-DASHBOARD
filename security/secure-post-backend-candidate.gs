@@ -437,3 +437,59 @@ function auditUsersBeforePinMigration() {
     note:'Read-only; migration is blocked until all blocking findings are resolved. Blank PIN rows are skipped.'
   };
 }
+
+
+/**
+ * Offline Grant v1 — signing helper, NOT yet connected to doPost/login.
+ *
+ * Required Script Properties (never commit these values):
+ *   MAB_OFFLINE_PRIVATE_KEY_PEM       PKCS#8 RSA private key, PEM format
+ *   MAB_OFFLINE_KEY_VERSION           e.g. "test-1"
+ *   MAB_OFFLINE_SUBJECT_PEPPER        independent random secret, 32+ chars
+ *
+ * The matching public key must be exported as SPKI DER and configured only
+ * in the browser verifier. Never store or return the private key in HTML.
+ *
+ * This function deliberately issues a maximum 72-hour grant. It is not wired
+ * into login until the frontend verifier and app-decryption-key flow are
+ * integrated and tested together.
+ */
+function mabIssueOfflineGrant_(mobile, device) {
+  const props = PropertiesService.getScriptProperties();
+  const privatePem = String(props.getProperty('MAB_OFFLINE_PRIVATE_KEY_PEM') || '');
+  const keyVersion = String(props.getProperty('MAB_OFFLINE_KEY_VERSION') || '').trim();
+  const subjectPepper = String(props.getProperty('MAB_OFFLINE_SUBJECT_PEPPER') || '');
+  const n = mabNormMobile_(mobile);
+  const d = String(device || '').trim();
+
+  if (!/^3\\d{9}$/.test(n) || !d || d.length > 160 ||
+      subjectPepper.length < 32 ||
+      !/^-----BEGIN PRIVATE KEY-----[\\s\\S]+-----END PRIVATE KEY-----$/.test(privatePem) ||
+      !/^[A-Za-z0-9._-]{1,32}$/.test(keyVersion)) {
+    throw new Error('Offline grant signer is not configured correctly.');
+  }
+
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const claims = {
+    v: 1,
+    sub: Utilities.base64EncodeWebSafe(
+      Utilities.computeHmacSha256Signature('MAB-OFFLINE-SUBJECT-V1:' + n, subjectPepper)
+    ).replace(/=+$/g, ''),
+    device: d,
+    iat: issuedAt,
+    exp: issuedAt + (72 * 60 * 60),
+    keyVersion: keyVersion,
+    jti: Utilities.getUuid().replace(/-/g, '')
+  };
+  // Sign the exact UTF-8 JSON bytes. Client must verify this string before parsing.
+  const payload = JSON.stringify(claims);
+  const signature = Utilities.computeRsaSha256Signature(
+    payload, privatePem, Utilities.Charset.UTF_8
+  );
+  return {
+    payload: payload,
+    signature: Utilities.base64Encode(signature),
+    keyVersion: keyVersion,
+    alg: 'RS256'
+  };
+}
