@@ -12,6 +12,14 @@
 - If test signing properties are absent or signing fails, online login can still succeed but returns `offlineGrant: null` and `offlineGrantStatus: "unavailable"`. The client must never interpret that response as offline authorization.
 - This is candidate code only. No Apps Script runtime call has been made, and no grant has yet been issued or cryptographically verified end-to-end.
 
+## Browser session adapter added
+- Added `security/offline-grant-runtime.js` as a small adapter over the signature verifier.
+- `MABOfflineSession.accept(grant, options)` verifies a newly received grant before storing it.
+- `MABOfflineSession.check(options)` re-verifies the stored grant on each offline authorization check and updates a best-effort last-seen timestamp.
+- `MABOfflineSession.clear()` removes the stored grant and timestamp.
+- Both helpers fail closed if the verifier, device context, key, signature, or browser storage is unavailable.
+- Browser storage is user-controlled and copyable. The adapter does not provide hardware-backed protection and is not yet wired into the existing app's `offline()` / `go()` functions.
+
 ## Important integration blockers
 1. The signer is deliberately not called by `doPost/login` yet.
 2. The current frontend still expects legacy `res.k` to decrypt/open the packaged application. A signed authorization grant does not contain that decryption key and must not be treated as a replacement for it. The candidate POST backend now returns `k` from the `MAB_APP_DECRYPTION_KEY_B64` Script Property after successful authentication, but the frontend is still GET-based, so the frontend and backend are not yet a working pair.
