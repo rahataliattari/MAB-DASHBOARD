@@ -1,7 +1,7 @@
 # MAB Offline Grant — Android Compatibility & Security Test Plan
 
 ## Status and scope
-Planning and test specification only. No grant code, keys, endpoints, frontend behavior, or production data have been changed. The owner selected convenience-mode offline access with a proposed maximum grace of 3 days; this plan does not authorize deployment.
+Implementation candidate now exists in this branch: an isolated Apps Script RSA-SHA256 signer helper and a browser WebCrypto verifier. They are not connected to login and have not been executed against Apps Script or Android browsers. No keys, endpoints, frontend behavior, or production data have been changed. The owner selected convenience-mode offline access with a proposed maximum grace of 3 days; this plan does not authorize deployment.
 
 Test only with a separate Apps Script deployment, a copied test spreadsheet, and disposable test accounts. Never use production PINs, production signing keys, or real user records.
 
@@ -51,7 +51,7 @@ The 3-day value is a proposed maximum, not permission to extend grace from repea
 - Private signing key is available only to the server-side signer; it must never appear in HTML, JavaScript, LocalStorage, API responses, or logs.
 - Client contains only public verification material. PIN, PIN hash, pepper, and private key must never be included in a grant.
 
-## Acceptance gates before implementation
+## Acceptance gates before production integration
 All must pass before a production implementation is proposed:
 - Cross-runtime signature test passes with documented fixed test vectors.
 - Android Chrome and Edge both verify correctly.
@@ -65,4 +65,8 @@ All must pass before a production implementation is proposed:
 A browser-only offline grant cannot provide instant revocation while disconnected, hardware-backed device identity, protection against a determined user copying browser storage, or secrecy for code/keys delivered to the browser. If those guarantees become mandatory, protected content must require online access.
 
 ## Current outcome
-No tests have been run yet. This document defines the test procedure only. The live MAB app and active Apps Script deployment remain untouched.
+- Apps Script signer helper added to the review candidate; not yet executed.
+- Browser verifier added; JavaScript syntax check passed, but cryptographic interoperability tests have not run.
+- Signer is not wired into login; frontend still requires legacy `res.k` to decrypt the application bundle.
+- Android Chrome/Edge tests, Apps Script test deployment, expiry/clock tests, and revocation tests remain outstanding.
+- The live MAB app and active Apps Script deployment remain untouched.
