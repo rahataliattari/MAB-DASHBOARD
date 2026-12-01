@@ -5,16 +5,15 @@ Static source review only. No Apps Script execution, spreadsheet mutation, brows
 
 ## Findings
 
-### B1 — PIN length policy differs from the current frontend
-- Current frontend signup accepts numeric PINs of 4–8 digits.
-- Candidate login accepts 4–12 digits.
-- This mismatch may reject or unexpectedly accept credentials depending on which interface creates or changes a PIN.
-- Required: agree one server-authoritative policy and apply it consistently to signup, login, migration, and any PIN-change flow. Do not silently broaden the policy.
+### B1 — Resolved in review candidate: PIN length policy
+- Signup, login, and legacy PIN preflight now consistently require numeric PINs of 4–8 digits.
+- The login validator was narrowed from 4–12 to 4–8 in commit 0339821.
+- Static syntax validation passed. Runtime behavior still requires Apps Script tests.
 
-### B2 — Server-side mobile validation is looser than the frontend
-- The frontend expects Pakistani mobile numbers in 03XXXXXXXXX format.
-- The candidate normalizes any input to its last 10 digits and accepts it if 10 digits remain.
-- Required: validate the canonical Pakistani mobile format server-side before lookup, while deliberately supporting only documented alternate formats if needed.
+### B2 — Resolved in review candidate: server-side mobile validation
+- The candidate accepts only documented Pakistani mobile forms: 03XXXXXXXXX, 3XXXXXXXXX, and 923XXXXXXXXX, with optional common separators.
+- It rejects alphabetic/injected characters and does not accept arbitrary trailing ten digits.
+- This was verified by static inspection; runtime test vectors are still required.
 
 ### B3 — PIN migration does not validate legacy cell contents
 - The migration hashes every non-empty value in column C unless it already starts with v2$.
@@ -37,7 +36,7 @@ Static source review only. No Apps Script execution, spreadsheet mutation, brows
 - Required: run the parser test vectors and confirm no sheet writes occur for malformed, duplicate-key, missing-field, and oversized-body requests.
 
 ## Required before this candidate can be considered deployable
-1. Resolve B1 and B2 and align frontend/backend validation.
+1. Complete runtime test vectors for the statically resolved B1 and B2 validations.
 2. Build and run a duplicate-mobile and legacy-PIN validation report against a protected test copy.
 3. Test migration in bounded batches and reconcile every row.
 4. Approve and test the lockout recovery policy.
