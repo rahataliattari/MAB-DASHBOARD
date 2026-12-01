@@ -36,7 +36,14 @@ function mabSheet_() {
 }
 
 function mabNormMobile_(v) {
-  return String(v == null ? '' : v).replace(/\D/g, '').slice(-10);
+  const raw = String(v == null ? '' : v).trim();
+  // Accept only numeric Pakistan mobile formats; reject letters or injected text.
+  if (!/^\+?[\d\s().-]+$/.test(raw)) return '';
+  const digits = raw.replace(/\D/g, '');
+  if (/^03\d{9}$/.test(digits)) return digits.slice(1);
+  if (/^923\d{9}$/.test(digits)) return digits.slice(2);
+  if (/^3\d{9}$/.test(digits)) return digits;
+  return '';
 }
 
 function mabJson_(obj) {
