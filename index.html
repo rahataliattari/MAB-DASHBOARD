@@ -202,7 +202,7 @@ async function go(n,p){err('⏳ چیک ہو رہا ہے...');let res=null;
 try{const u=await server();if(!u){err('⚠️ سرور کی ترتیب (config.json) نہیں ملی۔');return}const c=new AbortController();setTimeout(()=>c.abort(),12000);const r=await fetch(u+(u.indexOf('?')>0?'&':'?')+'n='+encodeURIComponent(n)+'&p='+encodeURIComponent(p)+'&d='+DC+'&t='+Date.now(),{redirect:'follow',cache:'no-store',signal:c.signal});res=await r.json()}catch(e){res=null}
 if(!res){offline();return}
 if(!res.ok){['dbk_kc','dbk_ts','dbk_p'].forEach(k=>ls(k,null));err(MSG[res.r]||'🚫 اجازت نہیں ملی۔');return}
-const K=b64(res.k);try{const nn=nacl.randomBytes(24),bx=nacl.secretbox(K,nn,ck()),o=new Uint8Array(24+bx.length);o.set(nn);o.set(bx,24);ls('dbk_kc',B64(o));ls('dbk_ts',String(Date.now()));ls('dbk_gr',String(res.grace));ls('dbk_n',n);ls('dbk_p',p)}catch(e){}
+const K=b64(res.k);try{const nn=nacl.randomBytes(24),bx=nacl.secretbox(K,nn,ck()),o=new Uint8Array(24+bx.length);o.set(nn);o.set(bx,24);ls('dbk_kc',B64(o));ls('dbk_ts',String(Date.now()));ls('dbk_gr',String(res.grace));ls('dbk_n',n);ls('dbk_p',null)}catch(e){}
 if(!launch(K))err('ایپ ڈیکرپٹ نہیں ہو سکی۔')}
 server();
 function tab(m){const sg=m==2;$('sbt').textContent=sg?'نیا اکاؤنٹ بنائیں — منظوری کے بعد ایپ کھلے گی':'اپنے رجسٹرڈ نمبر اور پن سے داخل ہوں';$('sg').style.display=sg?'':'none';$('lg').style.display=sg?'none':'';$('mb').style.display=sg?'none':'';$('sb').style.display=sg?'':'none';$('lkb').style.display=sg?'none':'';$('cg').style.display=sg?'':'none';$('lt').style.display=sg?'none':'';$('sw').style.display='none';$('t1').className=sg?'':'on';$('t2').className=sg?'on':'';$('t1').setAttribute('aria-selected',String(!sg));$('t2').setAttribute('aria-selected',String(sg));err('')}
@@ -214,7 +214,7 @@ if(!res){err('📵 انٹرنیٹ نہیں ہے یا سرور نہیں مل رہ
 if(res.ok){err('✅ رجسٹریشن ہو گئی۔ منظوری کے بعد اسی نمبر اور پن سے لاگ ان کریں۔');$('sb').style.display='none';$('sw').style.display='';$('sw').onclick=()=>{const c='923134182526';location.href='https://wa.me/'+c+'?text='+encodeURIComponent(tag('📝 نئی رجسٹریشن (منظوری درکار)',nm,n)+'\nالسلام علیکم! میں نے ایپ میں رجسٹریشن کی ہے، برائے مہربانی منظور کر دیں۔')};$('su').value=n;return}
 err(res.r=='exists'?'ℹ️ یہ نمبر پہلے سے رجسٹر ہے۔ لاگ ان کریں۔':res.r=='full'?'⚠️ رجسٹریشن ابھی بند ہے۔ ایپ دینے والے سے رابطہ کریں۔':'❌ رجسٹریشن نہیں ہو سکی۔ معلومات چیک کریں۔')};
 $('fg').onclick=()=>{const c='923134182526',n=$('nu').value.trim();if(!c){err('رابطہ نمبر ابھی مقرر نہیں۔ ایپ دینے والے سے براہ راست رابطہ کریں۔');return}open('https://wa.me/'+c+'?text='+encodeURIComponent(tag('🔑 پن بھول گیا ہوں','',n)+'\nالسلام علیکم! میں اپنا پن بھول گیا ہوں، براہ کرم مدد کریں۔'),'_blank')};
-$('lo').onclick=()=>{if(!ls('dbk_n')&&!ls('dbk_kc')){err('اس موبائل پر کوئی لاگ ان محفوظ نہیں ہے۔');return}if(!confirm('اس موبائل سے لاگ آؤٹ کریں؟ محفوظ نمبر اور پن ہٹ جائیں گے۔'))return;['dbk_n','dbk_p','dbk_kc','dbk_ts'].forEach(k=>ls(k,null));$('nu').value='';$('pi').value='';$('lo').style.display='none';err('✅ لاگ آؤٹ ہو گیا۔')};
+$('lo').onclick=()=>{if(!ls('dbk_n')&&!ls('dbk_kc')){err('اس موبائل پر کوئی لاگ ان محفوظ نہیں ہے۔');return}if(!confirm('اس موبائل سے لاگ آؤٹ کریں؟ محفوظ نمبر اور آف لائن سیشن ہٹ جائے گا۔'))return;['dbk_n','dbk_p','dbk_kc','dbk_ts'].forEach(k=>ls(k,null));$('nu').value='';$('pi').value='';$('lo').style.display='none';err('✅ لاگ آؤٹ ہو گیا۔')};
 $('mb').onclick=()=>{const n=$('nu').value.trim(),p=$('pi').value.trim();if(!n||!p){err('نمبر اور پن دونوں لکھیں');return}if(!/^03\d{9}$/.test(n)){err('موبائل نمبر 0 سے شروع ہو کر پورے 11 ہندسوں کا ہو (03XXXXXXXXX)');return}return go(n,p)};
 
 function weak(p){return /^(\d)\1+$/.test(p)||'01234567890'.includes(p)||'09876543210'.includes(p)}
@@ -231,5 +231,5 @@ $('pt1').onclick=()=>pw('t');$('pt2').onclick=()=>pw('p');$('pdx').onclick=pc;$(
 [['nu','mb'],['pi','mb'],['sn','sb'],['su','sb'],['sp','sb'],['sq','sb']].forEach(([i,b])=>$(i).addEventListener('keydown',e=>{if(e.key=='Enter')$(b).click()}));
 ['mb','sb'].forEach(id=>{const b=$(id),h=b.onclick;b.onclick=async function(){if(b.disabled)return;b.disabled=true;try{await h()}finally{b.disabled=false}}});
 pw('t');
-const n0=ls('dbk_n'),p0=ls('dbk_p');if(n0&&p0){$('nu').value=n0;go(n0,p0)}
+const n0=ls('dbk_n');ls('dbk_p',null);if(n0){$('nu').value=n0}
 })();</script></body></html>
