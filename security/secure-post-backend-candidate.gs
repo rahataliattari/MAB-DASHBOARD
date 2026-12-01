@@ -87,7 +87,14 @@ function mabParsePost_(e) {
     const at = pair.indexOf('=');
     const key = decodeURIComponent((at < 0 ? pair : pair.slice(0, at)).replace(/\+/g, ' '));
     const value = decodeURIComponent((at < 0 ? '' : pair.slice(at + 1)).replace(/\+/g, ' '));
-    if (!Object.prototype.hasOwnProperty.call(out, key)) out[key] = value;
+    // Reject parameter pollution instead of silently trusting the first value.
+    if (Object.prototype.hasOwnProperty.call(out, key)) {
+      throw new Error('Duplicate POST parameter.');
+    }
+    if (['action', 'n', 'p', 'd'].indexOf(key) < 0) {
+      throw new Error('Unexpected POST parameter.');
+    }
+    out[key] = value;
   });
   return out;
 }
@@ -147,6 +154,7 @@ function doPost(e) {
   try {
     lock.waitLock(20000);
     const p = mabParsePost_(e);
+    if (!p || !Object.keys(p).length) return mabJson_({ok:false, r:'request'});
     const action = String(p.action || '');
     if (action !== 'login') return mabJson_({ok:false, r:'request'});
     const n = mabNormMobile_(p.n);
