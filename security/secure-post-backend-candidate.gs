@@ -322,6 +322,56 @@ function adminResetUserDevice(mobile) {
   }
 }
 
+
+/**
+ * Administrator approval/rejection for an existing user row.
+ * Run only in Apps Script editor by an authorized administrator.
+ * Configure MAB_APPROVED_STATUS and MAB_REJECTED_STATUS Script Properties first.
+ * Example: adminSetUserApproval('3001234567', true)
+ *          adminSetUserApproval('3001234567', false)
+ * This function is not exposed through doGet/doPost.
+ */
+function adminSetUserApproval(mobile, approve) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    if (approve !== true && approve !== false) {
+      throw new Error('Approval must be true or false.');
+    }
+    const props = PropertiesService.getScriptProperties();
+    const approved = String(props.getProperty('MAB_APPROVED_STATUS') || '').trim();
+    const rejected = String(props.getProperty('MAB_REJECTED_STATUS') || '').trim();
+    if (!approved || !rejected || approved.toLowerCase() === rejected.toLowerCase()) {
+      throw new Error('Configure distinct MAB_APPROVED_STATUS and MAB_REJECTED_STATUS values first.');
+    }
+    const nextStatus = approve ? approved : rejected;
+    const n = mabNormMobile_(mobile);
+    if (n.length !== 10) throw new Error('Enter a valid 10-digit mobile number.');
+    const S = mabSheet_(), u = S.u, last = u.getLastRow();
+    if (last < 2) throw new Error('No user rows found.');
+    const rows = u.getRange(2, 1, last - 1, 7).getDisplayValues();
+    let row = -1;
+    for (let i = 0; i < rows.length; i++) {
+      if (mabNormMobile_(rows[i][0]) === n) { row = i + 2; break; }
+    }
+    if (row < 0) throw new Error('User not found.');
+    const audit = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('سیکیورٹی لاگ');
+    if (!audit || audit.getLastRow() < 1) {
+      throw new Error('Security log sheet is missing or empty; approval change refused.');
+    }
+    const oldStatus = String(u.getRange(row, 4).getDisplayValue() || '').trim();
+    const actor = Session.getActiveUser().getEmail() || 'editor-identity-unavailable';
+    // Audit first: if logging fails, do not change the user's status.
+    audit.appendRow([new Date(), approve ? 'admin_approve' : 'admin_reject',
+      '******' + n.slice(-4), oldStatus, nextStatus, actor]);
+    u.getRange(row, 4).setValue(nextStatus);
+    SpreadsheetApp.flush();
+    return approve ? 'User approved. Login is now permitted.' : 'User rejected. Login remains blocked.';
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 /**
  * Read-only preflight for PIN migration. Returns row numbers and counts only.
  * Does not modify the spreadsheet or expose PIN/mobile values.
