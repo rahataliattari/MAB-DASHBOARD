@@ -1,4 +1,5 @@
-const C='analytics-v2';
+/* Security: do not cache authentication or cross-origin API requests. */
+const C='analytics-v3';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   const keys=await caches.keys();
@@ -6,9 +7,20 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
   await clients.claim();
 })()));
 self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET')return;
-  e.respondWith(fetch(e.request).then(r=>{
-    if(r.ok){const c=r.clone();caches.open(C).then(x=>x.put(e.request,c)).catch(()=>{});}
-    return r;
-  }).catch(()=>caches.match(e.request)));
+  const r=e.request;
+  const u=new URL(r.url);
+  if(r.method!=='GET')return;
+  // Never cache Apps Script/API traffic or requests carrying login parameters.
+  if(u.origin!==self.location.origin ||
+     /(?:^|[?&])(?:n|p|a|d|t)=/i.test(u.search)) {
+    e.respondWith(fetch(r));
+    return;
+  }
+  e.respondWith(fetch(r).then(response=>{
+    if(response.ok && response.type==='basic'){
+      const copy=response.clone();
+      caches.open(C).then(cache=>cache.put(r,copy)).catch(()=>{});
+    }
+    return response;
+  }).catch(()=>caches.match(r)));
 });
