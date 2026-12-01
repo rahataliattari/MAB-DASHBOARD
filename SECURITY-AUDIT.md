@@ -38,3 +38,10 @@ The owner confirmed that the supplied Apps Script code is the entire `Code.gs`; 
 - Do not rotate the embedded app key by itself. The encrypted app payload and its key must be updated as a coordinated change; a client-delivered key is not a substitute for server-side authorization.
 - Do not deploy a frontend-only POST migration: it requires matching Apps Script POST handling and end-to-end testing.
 - The complete Code.gs supplied by the owner is sufficient to confirm the findings above, but it is not safe to deploy an authentication rewrite without first verifying the exact active deployment configuration and the encrypted app payload/key relationship.
+
+
+## Prepared telemetry privacy patch (not yet integrated)
+
+A review-only snippet has been added at `security/telemetry-safe-patch.js`. It replaces activity labels derived from `innerText`, element IDs, titles, placeholders, or field names with fixed event categories (`button`, `link`, `form_control`, etc.) and replaces the raw URL fragment with the fixed value `route_change`.
+
+The uploaded HTML was checked against this replacement locally. The patch is deliberately a separate file and is **not loaded by `index.html` yet**, so it does not change runtime behavior. Integration must be done in the main HTML and tested before merge/deployment. This patch also does not solve the remaining GET-based transport or missing server-side activity-log handler.
