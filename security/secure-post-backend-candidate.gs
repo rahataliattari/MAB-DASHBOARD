@@ -5,7 +5,7 @@
  * actual GitHub Pages origin and the frontend cutover is ready.
  *
  * Spreadsheet columns A:G remain compatible with the current sheet:
- * A mobile, B name, C PIN (plaintext before migration; v1$... after),
+ * A mobile, B name, C PIN (plaintext before migration; v2$... after),
  * D status, E device, F last login, G failed attempts.
  *
  * Before running migratePinsToHash():
@@ -95,7 +95,9 @@ function mabParsePost_(e) {
 /**
  * One-time irreversible PIN migration.
  * Run manually from Apps Script only after backup + PIN_PEPPER setup.
- * Safe to rerun: rows already marked v1$ are skipped.
+ * Safe to rerun: rows already marked v2$ are skipped.
+ * Do not run again after users have changed PINs unless the migration has
+ * been reviewed; this routine hashes every non-v2 value as a plaintext PIN.
  */
 function migratePinsToHash() {
   const lock = LockService.getScriptLock();
