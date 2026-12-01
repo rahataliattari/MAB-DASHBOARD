@@ -124,3 +124,31 @@ Static inspection of the current frontend shows that the plaintext PIN is no lon
 This is obfuscation and local tamper resistance at best, not a hardware-backed secret or reliable device authentication. A technically capable user who can inspect the delivered JavaScript and localStorage can reproduce the derivation and recover the wrapped key. The browser fingerprint can also change after browser/device updates, causing legitimate offline access to fail.
 
 **Cutover requirement:** do not describe the current grace-period session as strong device binding or secure revocation. Before production, either accept and clearly document this as a convenience-only offline feature, or redesign it around a server-issued, short-lived signed offline grant with explicit expiry and a realistic revocation limitation. A client-only offline grant cannot be instantly revoked while the device remains offline. Test both device-change failure and storage-copy scenarios.
+
+
+## Offline access: safer design proposal (not implemented)
+A signed offline grant can prevent casual editing of the offline expiry, but it cannot make browser-delivered application code or keys secret. Treat it as an entitlement/expiry check, not as encryption or strong device authentication.
+
+### Proposed grant fields
+- `v`: grant format version.
+- `sub`: opaque user identifier (avoid storing the full mobile number in the grant).
+- `device`: random installation identifier, stored locally; useful for detecting ordinary copies but not resistant to a determined user copying browser storage.
+- `iat` and `exp`: server-issued creation and expiry times; never trust the client clock as the sole expiry control.
+- `keyVersion`: identifies the server-side app-key generation; do not put a PIN, pepper, signing secret, or private key in the grant.
+- `jti`: random grant identifier for server-side audit/revocation tracking when the device next reconnects.
+
+### Signature and verification
+Use an asymmetric signature: the Apps Script server holds the private signing key; the web app contains only the public verification key. Do not use an HMAC signing secret in frontend JavaScript, because anyone who can inspect the app could extract that secret and mint grants. Select a signature algorithm only after confirming it is supported by Apps Script and Web Crypto on the target Android browsers, and test signature interoperability with fixed test vectors.
+
+### Explicit limitations
+- While offline, a device cannot learn that its grant was revoked on the server. Revocation takes effect on its next successful connection, or when the signed grant expires.
+- A user with control of the browser can copy local storage and may be able to reproduce the client-side key derivation. A local installation identifier is not hardware-backed.
+- Because the application bundle/key is delivered to the browser, a determined user can inspect or extract it. A signed grant does not prevent that.
+- If the business requirement is to prevent extraction or guarantee immediate revocation, disable offline access for protected content; a browser-only offline design cannot guarantee either.
+
+### Acceptance decision required before implementation
+Choose one policy:
+1. **Convenience offline:** keep a short, clearly disclosed offline grace period; use signed grants as tamper-evident expiry checks; accept that storage copying and offline revocation are not fully preventable.
+2. **Strict access control:** require online authentication for each protected session and do not decrypt protected content offline.
+
+No grant format, key handling, frontend behavior, or production endpoint has been changed by this proposal. Do not deploy it without browser compatibility tests and a separate reviewed implementation.
