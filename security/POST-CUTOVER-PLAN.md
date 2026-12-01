@@ -94,3 +94,15 @@ The supplied complete Apps Script source has no signup handler, and its seven-co
 
 ### Other verified legacy endpoint
 Activity telemetry currently sends GET fields `a=log`, `n`, `d`, and `ev` (JSON event batch). It must be converted separately to POST and must not be allowed to write arbitrary user identity or privileged fields. Keep it out of the signup handler.
+
+
+## POST form parser correction and test vectors
+The candidate parser now converts form-encoded `+` characters to spaces before percent-decoding. This matters for signup names such as `Rahat Ali`; without it, a form-encoded space could be stored as a literal plus sign.
+
+Before cutover, verify these request-body cases against the deployed test endpoint:
+- `action=signup&nm=Rahat+Ali` parses the name as `Rahat Ali`.
+- `nm=Rahat%20Ali` also parses as `Rahat Ali`.
+- `n=03001234567` retains leading zeroes as text.
+- `p=001234` retains leading zeroes as text.
+- A malformed percent escape returns a generic server/request failure and writes no row.
+- Duplicate keys use the first value; oversized bodies (over 4096 characters) are rejected.
