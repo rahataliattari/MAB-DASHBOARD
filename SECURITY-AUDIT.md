@@ -8,7 +8,7 @@ Status: confirmed findings documented; backend remediation is not complete. This
 2. **The PIN is persisted in browser LocalStorage.** The key `dbk_p` is written after successful login and read again for automatic login. LocalStorage is readable by scripts running on the same origin and by anyone with access to the unlocked browser profile.
 3. **The device binding value is generated in the browser.** It is derived from browser/device characteristics and sent by the client. It should not be treated as strong proof that the request comes from an approved physical device.
 4. **The offline key is stored client-side.** The cached app key is encrypted using a value derived in client-side JavaScript. This can discourage casual inspection but cannot protect the app from a determined user who can inspect or modify the client.
-5. **Activity telemetry is sent through a GET request.** The client sends activity labels and event batches to the Apps Script endpoint. The server-side authorization and retention rules for this endpoint must be checked.
+5. **Activity telemetry is sent through a GET request.** The client sends the mobile number, device value, and event batches to the Apps Script endpoint. In the click logger, the label is taken from the nearest button/link/container and may include up to 60 characters of that element's visible text (`innerText`). Depending on the clicked UI element, this could unintentionally include shop or report data. The server-side authorization and retention rules for this endpoint must be checked; event logging should use an explicit allowlist of non-sensitive event codes, not arbitrary visible text.
 
 ## Confirmed backend findings (complete Code.gs supplied by the owner)
 
