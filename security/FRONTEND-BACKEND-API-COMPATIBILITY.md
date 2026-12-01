@@ -1,0 +1,47 @@
+# Frontend / Backend API Compatibility Matrix
+
+Status: static contract review based on the frontend and supplied complete Apps Script source. No live requests, Apps Script deployment, or browser integration tests have been performed.
+
+## 1. Current contract comparison
+
+| Feature | Current frontend expectation | Supplied current Code.gs | Secure POST candidate | Status |
+|---|---|---|---|---|
+| Login transport | GET query parameters: n, p, d, t | doGet reads n, p, d; t is not used | POST body; GET is rejected | Breaking mismatch; coordinated cutover required |
+| Login success | Expects ok=true, k, grace | Returns ok, k, grace | Returns ok, grace; does not return k | Breaking mismatch; offline-key redesign required |
+| Login failure | Handles generic result codes | nf, pin, dev, lock | Generic failure response | Frontend mapping must be reviewed |
+| Signup | GET action a=signup with nm, n, p, d, t | No signup handler in supplied complete Code.gs | Not implemented | Missing server endpoint |
+| Activity logging | GET action a=log with n, d, ev; frontend uses no-cors/keepalive | No activity-log handler in supplied complete Code.gs | Not implemented | Missing server endpoint |
+| Offline access | Depends on returned k and grace | Returns K_B64 and grace | Does not return K_B64 | Design and integration blocker |
+
+## 2. Required decisions before implementation
+
+- Define one versioned API contract shared by frontend and backend.
+- Decide how signup approval, registration capacity, duplicate accounts, and pending status are enforced server-side. Do not guess these rules.
+- Define an activity-log schema, retention policy, access restrictions, and privacy notice before adding a write endpoint.
+- Replace the legacy client-visible offline key with the approved signed-grant/public-key verification design. Keep signing private keys server-side.
+- Define generic client-facing errors that do not disclose whether a mobile number exists or which credential failed.
+- Decide the lockout recovery and abuse-prevention policy, including protection against attackers deliberately locking another user's account.
+
+## 3. Required integration tests
+
+Run only on a separate test deployment and test spreadsheet first.
+
+1. Login with valid credentials over POST from the actual GitHub Pages origin.
+2. Confirm browser JavaScript can read the Apps Script response; verify preflight/CORS behavior in Android Chrome and Edge.
+3. Confirm invalid credentials, blocked account, device mismatch, and lockout responses map to safe frontend messages.
+4. Complete a new signup and approval flow end-to-end, including duplicate and capacity-limit cases.
+5. Submit an activity batch and verify authorized storage, bounded payload size, and absence of PIN or secrets.
+6. Verify offline grant issuance, signature validation, expiry, reconnect revalidation, and failure handling.
+7. Verify legacy clients cannot silently use an incompatible backend version.
+
+## 4. Cutover rule
+
+Do not replace the current backend with the secure POST candidate as a standalone action. The candidate is not a drop-in replacement: the transport differs, the success response differs, and signup/activity endpoints are absent. Frontend and backend must be released as one tested, compatible change with a documented rollback path.
+
+## 5. Current disposition
+
+- Static comparison: documented.
+- Live endpoint verification: not run.
+- Apps Script runtime test: not run.
+- Android Chrome/Edge integration: not run.
+- Production cutover: not authorized.
