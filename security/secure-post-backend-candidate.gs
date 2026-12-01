@@ -22,22 +22,12 @@ const MAX_FAILS = 5;
 const PIN_HASH_VERSION = 'v2';
 
 function mabSheet_() {
+  // Fail closed: backend requests must never create, rename, or clear sheets.
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let u = ss.getSheetByName('صارفین');
-  if (!u) {
-    u = ss.getSheets()[0];
-    u.setName('صارفین');
-    u.clear();
-    u.appendRow(['موبائل نمبر','نام','پن','حالت (خالی=اجازت، بند لکھیں=بند)','ڈیوائس (خود بھرتا ہے)','آخری بار','غلط کوششیں']);
-    u.getRange('A:A').setNumberFormat('@');
-    u.getRange('C:C').setNumberFormat('@');
-    u.setFrozenRows(1);
-  }
-  let s = ss.getSheetByName('ترتیبات');
-  if (!s) {
-    s = ss.insertSheet('ترتیبات');
-    s.getRange('A1:B1').setValues([['آف لائن دن', DEF_GRACE]]);
-    s.getRange('A2').setValue('اوپر والا عدد بدلیں تو سب پر لاگو ہو گا۔');
+  const u = ss.getSheetByName('صارفین');
+  const s = ss.getSheetByName('ترتیبات');
+  if (!u || !s) {
+    throw new Error('Required MAB sheets are missing; refusing to modify the spreadsheet.');
   }
   return {u:u, s:s};
 }
