@@ -468,7 +468,7 @@ function auditUsersBeforePinMigration() {
 
 
 /**
- * Offline Grant v1 — signing helper, NOT yet connected to doPost/login.
+ * Offline Grant v1 — signing helper called by doPost/login after successful authentication.
  *
  * Required Script Properties (never commit these values):
  *   MAB_OFFLINE_PRIVATE_KEY_PEM       PKCS#8 RSA private key, PEM format
