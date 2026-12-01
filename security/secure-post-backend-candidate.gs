@@ -165,7 +165,7 @@ function mabSignup_(p) {
   const n = mabNormMobile_(p.n);
   const name = String(p.nm || '').trim();
   const pin = String(p.p || '').trim();
-  if (!/^[0-9]{10}$/.test(n) || name.length < 2 || name.length > 80 || /[<>\\u0000-\\u001F\\u007F]/.test(name) || !/^[0-9]{4,8}$/.test(pin)) return mabJson_({ok:false,r:'request'});
+  if (!/^[0-9]{10}$/.test(n) || name.length < 2 || name.length > 80 || /[<>\u0000-\u001F\u007F]/.test(name) || !/^[0-9]{4,8}$/.test(pin)) return mabJson_({ok:false,r:'request'});
   const props = PropertiesService.getScriptProperties();
   const pepper = props.getProperty('PIN_PEPPER');
   const pending = String(props.getProperty('MAB_PENDING_STATUS') || '').trim();
