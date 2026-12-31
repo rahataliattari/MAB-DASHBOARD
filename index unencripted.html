@@ -2640,7 +2640,32 @@ h+=`<div class="ov"><table class="svt"><thead><tr><th>سپروائزر</th><th c
 else{const zs=sn.zs;h+=`<div class="sva"><button class="btn" type="button" onclick="svOpen(null)">← تمام سپروائزرز</button><b style="font-size:15px">${sn.n===''?'⚠️ غیر تفویض شدہ ذمہ داران':'👔 '+svB(sn.n)} <span class="svty">${svTy(sn.ty)}</span></b></div>
 <div class="sva"><button class="btn" type="button" onclick="svWa()">📲 واٹس ایپ ٹیکسٹ</button><button class="btn" type="button" onclick="svImg()">🖼️ HD تصویر</button><button class="btn" type="button" onclick="svXl()">⬇️ ایکسل</button><span class="nt" id="svst" role="status" aria-live="polite"></span></div>
 <div class="ov"><table class="svt"><thead><tr><th>بکس ذمہ دار</th>${svTh}<th>${sn.n===''?'تفویض':'ذمہ دار کو بھیجیں'}</th></tr></thead><tbody>${zs.map(z=>`<tr><td>${svB(z.Z)}</td>${svTd(z)}<td>${sn.n===''?`<span class="nt">ہائیرارکی ‹ سپروائزر / ذمہ دار سے تفویض کریں</span>`:`<button class="btn" type="button" data-ec="${esc(z.ec)}" onclick="svSend(this.dataset.ec)">📲 بھیجیں</button> <button class="btn" type="button" data-ec="${esc(z.ec)}" onclick="svImg(this.dataset.ec)">🖼️ HD تصویر</button>`}</td></tr>`).join('')}</tbody><tfoot><tr><td>کل (${F(zs.length)})</td>${svTd(sn)}<td></td></tr></tfoot></table></div>`}
-p.innerHTML=h}
+p.innerHTML=h;svColsInit()}
+function svColsInit(){
+  if(!document.getElementById('sv-col-style')){
+    const st=document.createElement('style');st.id='sv-col-style';st.textContent='.svcoltools{margin:8px 0;position:relative}.svcoltools>button{border:1px solid var(--b);border-radius:8px;padding:6px 10px;background:var(--ps);color:var(--t);font:inherit;font-size:12px}.svcolpanel{display:flex;flex-wrap:wrap;gap:6px 12px;padding:9px;margin-top:6px;border:1px solid var(--b);border-radius:9px;background:var(--bg)}.svcolpanel[hidden]{display:none}.svcolpanel label{display:inline-flex;align-items:center;gap:5px;font-size:12px}';document.head.appendChild(st)
+  }
+  document.querySelectorAll('#svp table.svt').forEach(t=>{
+    const first=t.querySelector('thead tr:last-child th'),key=first&&first.textContent.includes('سپروائزر')?'summary':'detail';
+    const heads=[...t.querySelectorAll('thead tr:last-child th')],store='sv_cols_v1_'+key;
+    if(!heads.length)return;
+    let visible=null;try{const v=JSON.parse(localStorage.getItem(store)||'null');if(Array.isArray(v))visible=v}catch(e){}
+    if(!visible)visible=heads.map((_,i)=>i);
+    const wrap=document.createElement('div');wrap.className='svcoltools';
+    const btn=document.createElement('button');btn.type='button';btn.textContent='👁️ کالم دکھائیں / چھپائیں';
+    const panel=document.createElement('div');panel.className='svcolpanel';panel.hidden=true;
+    btn.addEventListener('click',()=>{panel.hidden=!panel.hidden});
+    const apply=()=>{t.querySelectorAll('tr').forEach(row=>[...row.cells].forEach((cell,i)=>{cell.style.display=visible.includes(i)?'':'none'}))};
+    heads.forEach((th,i)=>{
+      const lab=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.checked=visible.includes(i);
+      const name=th.textContent.trim()||('کالم '+(i+1));lab.append(cb,document.createTextNode(name));panel.appendChild(lab);
+      cb.addEventListener('change',()=>{if(cb.checked){if(!visible.includes(i))visible.push(i)}else visible=visible.filter(x=>x!==i);try{localStorage.setItem(store,JSON.stringify(visible))}catch(e){}apply()});
+    });
+    wrap.append(btn,panel);
+    const ov=t.closest('.ov');if(ov)ov.parentNode.insertBefore(wrap,ov);else t.parentNode.insertBefore(wrap,t);
+    apply();
+  });
+}
 function svOpen(s){SVS=s;svDraw();window.scrollTo&&window.scrollTo({top:0})}
 function svMsg(n){const e=document.getElementById('svst');if(e)e.textContent=n}
 function svImp(){const d=$('svim');d.hidden=!d.hidden}
