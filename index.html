@@ -263,6 +263,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #svp .svt{border-collapse:collapse;table-layout:fixed}
 #svp .svt th,#svp .svt td{border:1px solid var(--b);box-sizing:border-box;overflow-wrap:anywhere}
 #svp .svt th{position:relative}#svp .svt th.n{white-space:normal;word-break:keep-all;overflow-wrap:normal;line-height:1.8;vertical-align:middle}
+#svp .svt th:first-child,#svp .svt td:first-child{min-width:155px;white-space:normal;word-break:normal;overflow-wrap:break-word;text-align:right;vertical-align:middle}
 #svp .svt .sv-resize{position:absolute;inset-block:0;inset-inline-end:-3px;width:7px;cursor:col-resize;touch-action:none;z-index:2}
 #svp .svt .sv-resize:after{content:"";position:absolute;inset-block:20%;inset-inline-start:3px;width:2px;background:var(--m);opacity:.45;border-radius:2px}
 #svp .sv-cols-tools{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:8px 10px;margin:6px 0;border:1px solid var(--b);border-radius:10px;background:var(--c2);font-size:12px}
@@ -2672,7 +2673,7 @@ if(r.m===month){const x=curBoxes.get(bx)||{am:0,key:boxGroup({zim:r.Z}),bt:r.BT}
 const out=new Map();
 groups.forEach((g,key)=>{let top=null,topMonth='';g.months.forEach((v,m)=>{if(m!==month&&v.am>0&&(!top||v.am>top.am)){top={am:v.am,op:v.boxes.size,av:v.boxes.size?v.am/v.boxes.size:0};topMonth=m}});const c=g.months.get(month);out.set(key,{top,topMonth,cmpAm:c?c.am:0,cmpOp:c?c.boxes.size:0,cmpAv:c&&c.boxes.size?c.am/c.boxes.size:0,hasCurrent:!!c})});
 const weak0=new Map(),weak1=new Map(),weak6=new Map(),months=AM.filter(x=>x<=month).slice(-6),weak6Set=weak6BoxSet(months,svPerfBoxAllowed);
-Object.values(BM).forEach(b=>{if(!b||!isK(b)||!svPerfBoxAllowed(b))return;const a=Number(b.ma&&b.ma[month]!==undefined?b.ma[month]:0),k=boxGroup({zim:b.zim});if(a>=0&&a<=499)weak0.set(k,(weak0.get(k)||0)+1);else if(a>=500&&a<=999)weak1.set(k,(weak1.get(k)||0)+1)});
+Object.values(BM).forEach(b=>{if(!b||!isK(b)||!svPerfBoxAllowed(b))return;const a=Number(b.ma&&b.ma[month]!==undefined?b.ma[month]:0),k=boxGroup({zim:b.zim});if(a>=1&&a<=499)weak0.set(k,(weak0.get(k)||0)+1);else if(a>=500&&a<=999)weak1.set(k,(weak1.get(k)||0)+1)});
 weak6Set.forEach(bx=>{const b=BM[bx];if(b){const k=boxGroup(b);weak6.set(k,(weak6.get(k)||0)+1)}});
 new Set([...out.keys(),...weak0.keys(),...weak1.keys(),...weak6.keys()]).forEach(k=>{if(!out.has(k))out.set(k,{top:null,topMonth:'',cmpAm:0,cmpOp:0,cmpAv:0,hasCurrent:false});const x=out.get(k);x.weak0=weak0.get(k)||0;x.weak1=weak1.get(k)||0;x.weak6=weak6.get(k)||0});
 return out;
