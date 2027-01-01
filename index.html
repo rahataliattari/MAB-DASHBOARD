@@ -110,7 +110,7 @@ tr.c:hover td{background:var(--ps)}
 .xs td{padding:3px 8px;line-height:1.9;border:1px solid #d5ddd7;text-align:center;white-space:nowrap;vertical-align:middle;background:#fff}
 .xs td.xt{text-align:right;white-space:normal;word-break:normal;overflow-wrap:normal;min-width:70px;max-width:150px;line-height:1.8}
 .xs td.xn{font-feature-settings:"tnum";font-weight:600;font-family:'Poppins','Noto Nastaliq Urdu','Jameel Noori Nastaleeq','Noto Sans Arabic',sans-serif;font-size:15px;line-height:2}
-.xs th.xo{background:#365f4a;border-color:#d5dfd7}.xs td.xw0,.xs td.xw1{color:#b91c1c!important;font-weight:800}.xs tfoot td.xw0,.xs tfoot td.xw1{color:#b91c1c!important}.xs td.xc{text-align:right;white-space:pre-wrap;word-break:normal;overflow-wrap:normal;min-width:150px;max-width:210px;font-size:15px;line-height:2}
+.xs th.xo{background:#365f4a;border-color:#d5dfd7}.xs td.xsigned{direction:ltr;unicode-bidi:isolate;text-align:center;font-variant-numeric:tabular-nums}.xs td.xw0,.xs td.xw1{color:#b91c1c!important;font-weight:800}.xs tfoot td.xw0,.xs tfoot td.xw1{color:#b91c1c!important}.xs td.xc{text-align:right;white-space:pre-wrap;word-break:normal;overflow-wrap:normal;min-width:150px;max-width:210px;font-size:15px;line-height:2}
 .xs tbody tr:nth-child(even) td{background:#f4f7f4}
 .xs td.xg{background:#edf2ee!important}.xs td.xy{background:#f1f5e9!important}
 .xs td.xhi{color:#047857}.xs td.xlo{color:#b91c1c}.xs td.xmid{color:#a16207}
@@ -4540,7 +4540,7 @@ text += `💡 *پالیسیز:*\n`;
                 r[0]=String(i+1);
                 return '<tr>'+vis.map(k=>{
                     const v=r[k]??'';
-                    const weakCol=[16,17,18].includes(k),clsName=(weakCol?'xn'+(xsNum(v)>0?(k===18?' xw1':' xw0'):''):([3,7,8,9,11].includes(k)?'xn xg':([4,5,6,10].includes(k)?'xn':'xt')));
+                    const weakCol=[16,17,18].includes(k),clsName=([13,15].includes(k)?'xn xsigned':(weakCol?'xn'+(xsNum(v)>0?(k===18?' xw1':' xw0'):''):([3,7,8,9,11].includes(k)?'xn xg':([4,5,6,10].includes(k)?'xn':'xt'))));
                     const shown=([3,4,5,6,7,8,9,10,11,13,15,16,17,18].includes(k))?xsZeroDash(v):String(v);
                     return '<td class="'+clsName+'">'+(k===1||k===2?xsName(shown):xsEsc(String(shown)))+'</td>';
                 }).join('')+'</tr>';
