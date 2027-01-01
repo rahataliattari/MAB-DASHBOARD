@@ -4279,43 +4279,43 @@ const LS={g:k=>{try{return window.localStorage.getItem(k)}catch(e){return null}}
                 ? window.frVisCols()
                 : Array.from({length: 20}, (_, i) => i);
 
-            let text = `السلام علیکم و رحمۃ اللہ و برکاتہ!\n`;
-            text += `محترم *${zimmadar || 'ذمہ دار'}* بھائی،\n\n`;
-            text += `📊 *خصوصی بکس جائزہ کارکردگی رپورٹ*\n`;
-            if (closingDate) text += `📅 *تاریخ:* ${closingDate}\n`;
-            if (division) text += `📍 *ڈویژن:* ${division}\n`;
-            text += `──────────────────\n`;
+            let text = \`السلام علیکم و رحمۃ اللہ و برکاتہ!\\n\`;
+            text += \`محترم *\${zimmadar || 'ذمہ دار'}* بھائی،\\n\\n\`;
+            text += \`📊 *خصوصی بکس جائزہ کارکردگی رپورٹ*\\n\`;
+            if (closingDate) text += \`📅 *تاریخ:* \${closingDate}\\n\`;
+            if (division) text += \`📍 *ڈویژن:* \${division}\\n\`;
+            text += \`──────────────────\\n\`;
 
             visibleCols.forEach(index => {
                 const header = headers[index];
                 const cell = cells[index];
                 if (!header || !cell) return;
 
-                let label = header.innerText.replace(/\\s+/g, ' ').trim();
-                let value = cell.innerText.replace(/\\s+/g, ' ').trim();
+                let label = header.innerText.replace(/\s+/g, ' ').trim();
+                let value = cell.innerText.replace(/\s+/g, ' ').trim();
                 if (!label) return;
 
-                // Use words instead of plus/minus signs in follow-up messages.
+                // Replace plus/minus signs with Urdu words in follow-up messages.
                 if (index === 13 || index === 15) {
                     value = value
-                        .replace(/^\\s*\\+\\s*/, 'اضافہ ')
-                        .replace(/^\\s*[−–-]\\s*/, 'کمی ');
+                        .replace(/^\s*\+\s*/, 'اضافہ ')
+                        .replace(/^\s*[−–-]\s*/, 'کمی ');
                 }
 
                 if (index === 16) label = 'مسلسل 6 ماہ 1000 سے کم تعداد';
                 if (index === 17) label = 'کمزور ترین (1 سے 500 تک)';
                 if (index === 18) label = 'کمزور (500 سے 999 تک)';
 
-                // Omit these three metrics when their count is zero or blank.
+                // Omit the three weak-performance metrics when zero or blank.
                 if (index >= 16 && index <= 18) {
-                    const numericValue = Number(value.replace(/[،,\\s]/g, '').replace(/[−–-]/g, ''));
+                    const numericValue = Number(value.replace(/[،,\s]/g, '').replace(/[−–-]/g, ''));
                     if (!value || value === '—' || value === '-' || numericValue === 0) return;
                 }
 
-                text += `▪️ *${label}:* ${value || '—'}\\n`;
+                text += \`▪️ *\${label}:* \${value || '—'}\\n\`;
             });
 
-            text += `\nجزاک اللہ خیراً!`;
+            text += \`\\nجزاک اللہ خیراً!\`;
             return text;
         }
 
