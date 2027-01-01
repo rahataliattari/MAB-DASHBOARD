@@ -2640,8 +2640,8 @@ const G={};zs.forEach(z=>{(G[z.sv]=G[z.sv]||{n:z.sv,zs:[]}).zs.push(z)});
 const svSum=a=>{const ty={},s=a.reduce((q,z)=>{for(const k in (z.ty||{}))ty[k]=(ty[k]||0)+z.ty[k];return{t:q.t+z.t,o:q.o+z.o,e:q.e+z.e,c:q.c+z.c,nr:q.nr+z.nr,s:q.s+z.s}},{t:0,o:0,e:0,c:0,nr:0,s:0});s.ty=ty;s.av=s.o?s.s/s.o:0;return s},
 /* Supervisor historical performance metrics: monthly basis matches tpCalc; weak counts match existing special-box policies. */
 function svPerfRows(){
-const g=i=>($(i)||{}).value||'',q=g('fq').toLowerCase(),fp=g('fp'),fr=g('fr'),fv=g('fv'),fd=g('fd'),fz=g('fz'),fa=g('fa'),fth=g('fth'),fb=g('fb'),fs=g('fs'),fnp=g('fnp');
-return ALL.filter(r=>(!fnp||npR(r))&&(!fp||r.dp==fp)&&(!fr||r.br==fr)&&(!fv||svZ(r.Z)==fv)&&(!fd||r.D==fd)&&(!fz||r.Z==fz)&&(!fa||faM(r.AR))&&(!fth||r.TH==fth)&&dvOk(r.dv,r.D)&&(!fb||r.BT==fb)&&(!fs||r.st==fs)&&(!q||(r.bx+r.sn+r.ow).toLowerCase().includes(q)));
+const g=i=>($(i)||{}).value||'',fp=g('fp'),fr=g('fr'),fv=g('fv'),fd=g('fd'),fz=g('fz'),fa=g('fa'),fth=g('fth'),fb=g('fb'),fnp=g('fnp');
+return ALL.filter(r=>(!fnp||npR(r))&&(!fp||r.dp==fp)&&(!fr||r.br==fr)&&(!fv||svZ(r.Z)==fv)&&(!fd||r.D==fd)&&(!fz||r.Z==fz)&&(!fa||faM(r.AR))&&(!fth||r.TH==fth)&&dvOk(r.dv,r.D)&&(!fb||r.BT==fb));
 }
 function svPerfBoxAllowed(b){
 const g=i=>($(i)||{}).value||'',q=g('fq').toLowerCase();
@@ -2657,9 +2657,9 @@ if(r.m===month){const x=curBoxes.get(r.bx)||{am:0,key:boxGroup({zim:r.Z}),bt:r.B
 });
 const out=new Map();
 groups.forEach((g,key)=>{let top=null,topMonth='';g.months.forEach((v,m)=>{if(m!==month&&v.am>0&&(!top||v.am>top.am)){top={am:v.am,op:v.boxes.size,av:v.boxes.size?v.am/v.boxes.size:0};topMonth=m}});const c=g.months.get(month);out.set(key,{top,topMonth,cmpAm:c?c.am:0,cmpOp:c?c.boxes.size:0,cmpAv:c&&c.boxes.size?c.am/c.boxes.size:0})});
-const weak=new Map(),weak6=new Map();
+const weak=new Map(),weak6=new Map(),months=AM.filter(x=>x<=month).slice(-6),weak6Boxes=months.length===6?Object.values(BM).filter(b=>isK(b)&&months.every(m=>b.ma[m]!==undefined&&b.ma[m]>=1&&b.ma[m]<=999)): [];
 curBoxes.forEach((v,bx)=>{const b=BM[bx]||{bt:v.bt};if(v.am>=1&&v.am<=499&&isK(b)&&svPerfBoxAllowed(b))weak.set(v.key,(weak.get(v.key)||0)+1)});
-(P6||[]).forEach(b=>{if(svPerfBoxAllowed(b)){const k=boxGroup(b);weak6.set(k,(weak6.get(k)||0)+1)}});
+weak6Boxes.forEach(b=>{if(svPerfBoxAllowed(b)){const k=boxGroup(b);weak6.set(k,(weak6.get(k)||0)+1)}});
 new Set([...out.keys(),...weak.keys(),...weak6.keys()]).forEach(k=>{if(!out.has(k))out.set(k,{top:null,topMonth:'',cmpAm:0,cmpOp:0,cmpAv:0});const x=out.get(k);x.weak=weak.get(k)||0;x.weak6=weak6.get(k)||0});
 return out;
 }
