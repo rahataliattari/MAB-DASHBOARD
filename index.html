@@ -7218,8 +7218,8 @@ function refresh(){var tb=tbody();if(!tb)return;used6={};tb.querySelectorAll('tr
  var g=window.frPrevGrand();[['gtTopDon',g.top],['gtTopDiff',g.diff],['gtTopAvg',g.avg],['gtTopAvgDiff',g.avgDiff],['gtM6',g.m6]].forEach(function(x){var e=document.getElementById(x[0]);if(e)e.textContent=x[1]});
  document.querySelectorAll('.frM6Mon').forEach(function(e){e.textContent=P.h6?'('+mon(P.m6a)+' تا '+mon(P.m6b)+')':''});note()}
 window.frPrevRefresh=refresh;
-window.frSetPrev=function(top,cur,m6,a,b){var q={},ql={},qo={};Object.keys(m6||{}).forEach(function(k){var n=nk(k);q[n]=(q[n]||0)+m6[k];qo[n]=k;var l=lo(k);if(l)ql[l]=n});
- P={top:top||{},cur:cur||{},h6:!!m6,m6map:q,m6l:ql,m6o:qo,m6a:a||'',m6b:b||''};try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}refresh()};
+window.frSetPrev=function(top,cur,m6,a,b){var t={},c={},q={},ql={},qo={};Object.keys(top||{}).forEach(function(k){t[nk(k)]=top[k]});Object.keys(cur||{}).forEach(function(k){c[nk(k)]=cur[k]});Object.keys(m6||{}).forEach(function(k){var n=nk(k);q[n]=(q[n]||0)+m6[k];qo[n]=k;var l=lo(k);if(l)ql[l]=n});
+ P={top:t,cur:c,h6:!!m6,m6map:q,m6l:ql,m6o:qo,m6a:a||'',m6b:b||''};try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}refresh()};
 function init(){var tb=tbody();if(!tb)return;refresh();new MutationObserver(refresh).observe(tb,{childList:true});tb.addEventListener('focusout',function(e){if(e.target.cellIndex===2)refresh()})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
