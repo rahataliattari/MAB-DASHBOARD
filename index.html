@@ -7241,6 +7241,36 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
+<script id="page-wide-mouse-wheel-scroll">
+(function(){
+  var selectors='.ov,.rwt,.nrw,.drw,.clw,.t3tb';
+  function nearest(x,y){
+    var best=null,score=Infinity;
+    document.querySelectorAll(selectors).forEach(function(el){
+      var r=el.getBoundingClientRect();
+      if(r.width<40||r.height<12||el.scrollWidth<=el.clientWidth+4||r.bottom<0||r.top>innerHeight)return;
+      var dx=x<r.left?r.left-x:(x>r.right?x-r.right:0);
+      var dy=y<r.top?r.top-y:(y>r.bottom?y-r.bottom:0);
+      var d=dx*dx+dy*dy;
+      if(d<score){score=d;best=el}
+    });
+    return best;
+  }
+  document.addEventListener('wheel',function(e){
+    if(e.ctrlKey||e.metaKey)return;
+    var horizontal=e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY);
+    if(!horizontal)return;
+    var target=e.target&&e.target.closest?e.target.closest(selectors):null;
+    if(!target||target.scrollWidth<=target.clientWidth+4)target=nearest(e.clientX,e.clientY);
+    if(!target)return;
+    var amount=e.shiftKey&&Math.abs(e.deltaX)<1?e.deltaY:e.deltaX;
+    if(!amount)return;
+    var before=target.scrollLeft;
+    target.scrollLeft+=amount;
+    if(target.scrollLeft!==before)e.preventDefault();
+  },{passive:false});
+})();
+</script>
 <script id="page-wide-touch-scroll">
 (function(){
   if(!('ontouchstart' in window))return;
