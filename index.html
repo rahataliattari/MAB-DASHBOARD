@@ -4264,73 +4264,39 @@ const LS={g:k=>{try{return window.localStorage.getItem(k)}catch(e){return null}}
             const row = btn.closest('tr');
             if (!row) return '';
 
-            const getVal = (selector, defaultVal = '') => {
-                const el = row.querySelector(selector);
-                return el ? el.innerText.trim() : defaultVal;
-            };
-
             const cells = row.children;
-            const division = document.getElementById('divisionDisplay') ? document.getElementById('divisionDisplay').innerText.trim() : '';
-            const district = cells[1] ? cells[1].innerText.trim() : '';
             const zimmadar = cells[2] ? cells[2].innerText.trim() : '';
-            const totalShops = getVal('.total-shops', '0');
-            const open = getVal('.inp-open', '0') || '0';
-            const empty = getVal('.inp-empty', '0') || '0';
-            const closed = getVal('.inp-closed', '0') || '0';
-            const reached = getVal('.total-reached', '0') || '0';
-            const accessPct = getVal('.access-pct', '0%') || '0%';
-            const noAccess = getVal('.inp-noaccess', '0') || '0';
-            const donations = getVal('.inp-donations', '0') || '0';
-            const avgPerBox = getVal('.avg-per-box', '0') || '0';
-            const closingDate = document.getElementById('closingDateDisplay') ? document.getElementById('closingDateDisplay').innerText.trim() : '';
-
+            const totalShops = row.querySelector('.total-shops')?.innerText.trim() || '0';
             if (!zimmadar && (totalShops === '0' || totalShops === '')) {
                 alert("براہِ کرم پہلے ذمہ دار کا نام اور ڈیٹا درج کریں۔");
                 return null;
             }
 
-            let categories = {};
-            if (row.dataset.categories) {
-                try {
-                    categories = JSON.parse(row.dataset.categories);
-                } catch(e) {}
-            }
+            const closingDate = document.getElementById('closingDateDisplay')?.innerText.trim() || '';
+            const division = document.getElementById('divisionDisplay')?.innerText.trim() || '';
+            const headers = Array.from(document.querySelectorAll('#frm .report-table thead th'));
+            const visibleCols = window.frVisCols
+                ? window.frVisCols()
+                : Array.from({length: 20}, (_, i) => i);
 
             let text = `السلام علیکم و رحمۃ اللہ و برکاتہ!\n`;
             text += `محترم *${zimmadar || 'ذمہ دار'}* بھائی،\n\n`;
-            text += `📊 *خصوصی بکس  جائزہ کارکردگی رپورٹ*\n`;
+            text += `📊 *خصوصی بکس جائزہ کارکردگی رپورٹ*\n`;
             if (closingDate) text += `📅 *تاریخ:* ${closingDate}\n`;
-            if (division || district) text += `📍 *ڈویژن / ڈسٹرکٹ:* ${division} / ${district}\n`;
+            if (division) text += `📍 *ڈویژن:* ${division}\n`;
             text += `──────────────────\n`;
-            text += `📦 *دکانوں پر کل بکس:* ${totalShops}\n`;
-            text += `✅ *کھلے بکس:* ${open}\n`;
-            text += `⚪ *خالی بکس:* ${empty}\n`;
-            text += `🔒 *بند دکانیں:* ${closed}\n`;
-            text += `⛔ *نو رسائی:* ${noAccess}\n`;
-            text += `🎯 *کل رسائی:* ${reached} (${accessPct})\n`;
-            text += `💰 *کل عطیات:* ${donations} روپے\n`;
-            text += `📈 *اوسطاً فی بکس:* ${avgPerBox} روپے\n`;
-            
-            if (Object.keys(categories).length > 0) {
-                text += `──────────────────\n`;
-                text += `🏷️ *خصوصی بکس کیٹیگری:* \n`;
-                if (categories["0 سے499 کمزور ترین"]) text += `▪️ 1 سے 499 (کمزور ترین): ${categories["0 سے499 کمزور ترین"]}\n`;
-                if (categories["500 سے 999 کمزور"]) text += `▪️ 500 سے 999 (کمزور): ${categories["500 سے 999 کمزور"]}\n`;
-                if (categories["1000 سے 2999 مناسب"]) text += `▪️ 1000 سے 2999 (مناسب): ${categories["1000 سے 2999 مناسب"]}\n`;
-                if (categories["3000 سے 5999 تک بہتر"]) text += `▪️ 3000 سے 5999 (بہتر): ${categories["3000 سے 5999 تک بہتر"]}\n`;
-                if (categories["6000 سے 9999 ممتاز"]) text += `▪️ 6000 سے 9999 (ممتاز): ${categories["6000 سے 9999 ممتاز"]}\n`;
-                if (categories["10٫000 سے 24999 تک مع شرف"]) text += `▪️ 10,000 سے 24999 (مع شرف): ${categories["10٫000 سے 24999 تک مع شرف"]}\n`;
-                if (categories["25000+ ٹاپ بکس"]) text += `▪️ 25000+ (ٹاپ بکس): ${categories["25000+ ٹاپ بکس"]}\n`;
-            }
 
-            text += `──────────────────\n`;
-            
-text += `💡 *پالیسیز:*\n`;
-            text += `1️⃣ 500سے کم کھلنے والے کمزور ترین بکس کو واپس آفس میں جمع کروانا۔\n`;
-            text += `2️⃣ جس بکس کے عطیات 6ماہ میں ٹوٹل 6000 بھی نہ ہوں اس کا مقام تبدیل کرنا۔\n`;
-            text += `3️⃣ اپنے خصوصی بکس کی رسائی مکمل کرنا:\n▪️ 8 تاریخ تک 33 فیصد\n▪️ 15 تاریخ تک 70 فیصد\n▪️ 22 تاریخ تک 100 فیصد\n 
-جزاک اللہ خیراً!`;
+            visibleCols.forEach(index => {
+                const header = headers[index];
+                const cell = cells[index];
+                if (!header || !cell) return;
+                const label = header.innerText.replace(/\\s+/g, ' ').trim();
+                const value = cell.innerText.replace(/\\s+/g, ' ').trim();
+                if (!label) return;
+                text += `▪️ *${label}:* ${value || '—'}\n`;
+            });
 
+            text += `\nجزاک اللہ خیراً!`;
             return text;
         }
 
