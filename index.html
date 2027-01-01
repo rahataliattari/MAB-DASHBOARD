@@ -4509,43 +4509,58 @@ text += `💡 *پالیسیز:*\n`;
             const txt=id=>(document.getElementById(id)?.innerText||'').trim();
             const rows=[];
             document.querySelectorAll('#reportTbody tr').forEach(tr=>{
-                const c=tr.querySelectorAll('td'); if(c.length<18) return;
+                const c=tr.querySelectorAll('td'); if(c.length<20) return;
                 const g=i=>c[i].innerText.trim();
                 const box=xsNum(g(3)),op=xsNum(g(4)),em=xsNum(g(5)),cl=xsNum(g(6)),don=xsNum(g(10));
-                const name=g(1)+g(2);
-                if(!g(1) && !g(2) && !box && !op && !em && !cl && !don) return;
-                const reach=op+em+cl, no=Math.max(0,box-reach);
+                const dis=g(1),zim=g(2);
+                if(!dis&&!zim&&!box&&!op&&!em&&!cl&&!don) return;
+                const reach=op+em+cl,no=Math.max(0,box-reach);
                 const pct=box>0?Math.round(reach/box*100):0;
                 const avg=op>0?Math.round(don/op):(reach>0?Math.round(don/reach):0);
-                rows.push({dis:g(1),zim:g(2),box,op,em,cl,reach,pct,no,don,avg,pd:g(12)||'—',pa:g(13)||'—',m6:g(14)||'—',w0:xsNum(g(15)),w1:xsNum(g(16)),cm:(c[17].innerText||'').replace(/\r/g,'').trim()});
+                rows.push([
+                    '',dis,zim,box,op,em,cl,reach,pct,no,don,avg,
+                    g(12)||'—',g(13)||'—',g(14)||'—',g(15)||'—',g(16)||'—',
+                    g(17)||'—',g(18)||'—',g(19)||''
+                ]);
             });
-            const T=rows.reduce((a,r)=>{['box','op','em','cl','reach','no','don','w0','w1'].forEach(k=>a[k]+=r[k]);return a;},{box:0,op:0,em:0,cl:0,reach:0,no:0,don:0,w0:0,w1:0});
-            const tp=T.box>0?Math.round(T.reach/T.box*100):0;
-            const ta=T.op>0?Math.round(T.don/T.op):0;
+            const totals=rows.reduce((a,r)=>{
+                [3,4,5,6,7,9,10].forEach(i=>a[i]+=xsNum(r[i]));
+                return a;
+            },Array(20).fill(0));
+            const tp=totals[3]>0?Math.round(totals[7]/totals[3]*100):0;
+            const ta=totals[4]>0?Math.round(totals[10]/totals[4]):0;
             const cls=p=>p>=70?'hi':(p>=40?'mid':'lo');
-            const vis=(window.frVisCols?window.frVisCols():Array.from({length:18},(_,i)=>i));
+            const vis=window.frVisCols?window.frVisCols():Array.from({length:20},(_,i)=>i);
             const PG=window.frPrevGrand?window.frPrevGrand():{mon:'',d:'—',a:'—',m6:'—',m6l:''};
-            const pk=a=>vis.map(i=>a[i]||'').join('');
-            const body=rows.map((r,i)=>'<tr>'+pk([
-                `<td class="xn">${i+1}</td>`,`<td class="xt">${xsName(r.dis)}</td>`,`<td class="xt">${xsName(r.zim)}</td>`,
-                `<td class="xn xy">${xsFmt(r.box)}</td>`,`<td class="xn">${xsFmt(r.op)}</td>`,`<td class="xn">${xsFmt(r.em)}</td>`,`<td class="xn">${xsFmt(r.cl)}</td>`,
-                `<td class="xn xg">${xsFmt(r.reach)}</td>`,`<td class="xn xg x${cls(r.pct)}">${r.pct}%</td>`,`<td class="xn xg">${xsFmt(r.no)}</td>`,
-                `<td class="xn">${xsFmt(r.don)}</td>`,`<td class="xn xg">${xsFmt(r.avg)}</td>`,`<td class="xn xp">${r.pd}</td>`,`<td class="xn xp">${r.pa}</td>`,`<td class="xn xv">${r.m6}</td>`,`<td class="xn xw0">${xsFmt(r.w0)}</td>`,`<td class="xn xw1">${xsFmt(r.w1)}</td>`,
-                `<td class="xt xc">${xsEsc(r.cm||'')}</td>`])+'</tr>').join('');
-            const th=(t,c='')=>`<th class="${c?'x'+c:''}">${t}</th>`;
-            const head=pk([th('شمار'),th('ڈسٹرکٹ'),th('ذمہ دار'),th('بکس','y'),th('کھلے'),th('خالی'),th('بند'),th('رسائی','g'),th('%','g'),th('نو رسائی','g'),th('عطیات'),th('اوسط','g'),th('سابقہ عطیات'+(PG.mon?' ('+PG.mon+')':''),'p'),th('سابقہ اوسط'+(PG.mon?' ('+PG.mon+')':''),'p'),th('لگاتار 6 ماہ &lt;1000'+(PG.m6l?' ('+PG.m6l+')':''),'v'),th('کمزور ترین','r'),th('کمزور','o'),th('کمنٹس / فون پر بات چیت')]);
-            const n3=vis.filter(i=>i<3).length;
-            const foot=(n3?`<td colspan="${n3}">گرینڈ ٹوٹل</td>`:'')+pk(['','','',
-                `<td class="xn">${xsFmt(T.box)}</td>`,`<td class="xn">${xsFmt(T.op)}</td>`,`<td class="xn">${xsFmt(T.em)}</td>`,`<td class="xn">${xsFmt(T.cl)}</td>`,
-                `<td class="xn">${xsFmt(T.reach)}</td>`,`<td class="xn">${tp}%</td>`,`<td class="xn">${xsFmt(T.no)}</td>`,`<td class="xn">${xsFmt(T.don)}</td>`,
-                `<td class="xn">${xsFmt(ta)}</td>`,`<td class="xn">${PG.d}</td>`,`<td class="xn">${PG.a}</td>`,`<td class="xn">${PG.m6}</td>`,`<td class="xn">${xsFmt(T.w0)}</td>`,`<td class="xn">${xsFmt(T.w1)}</td>`,'<td></td>']);
-            const el=document.createElement('div'); el.className='xs'; el.id='exportSheet';
-            el.style.width=Math.min(1400,Math.max(720,160+vis.filter(i=>i!==17).length*92+(vis.includes(17)?380:0)))+'px';
+            const headers=['شمار','ڈسٹرکٹ','ذمہ دار','بکس','کھلے','خالی','بند','رسائی','فیصد رسائی','نو رسائی','عطیات','اوسطاً فی بکس','ٹاپ ماہ','موجودہ ماہ سے فرق','ٹاپ ماہ فی بکس اوسط','اوسط کا فرق','لگاتار 6 ماہ 1000 سے کم (تعداد)','کمزور ترین بکس','کمزور بکس','کمنٹس'];
+            const body=rows.map((r,i)=>{
+                r[0]=String(i+1);
+                return '<tr>'+vis.map(k=>{
+                    const v=r[k]??'';
+                    const clsName=[3,7,8,9,11].includes(k)?'xn xg':([4,5,6,10].includes(k)?'xn':'xt');
+                    return '<td class="'+clsName+'">'+(k===1||k===2?xsName(v):xsEsc(String(v)))+'</td>';
+                }).join('')+'</tr>';
+            }).join('');
+            const head=vis.map(k=>'<th>'+headers[k]+'</th>').join('');
+            const footValues=Array(20).fill('');
+            footValues[0]='گرینڈ ٹوٹل';
+            footValues[3]=xsFmt(totals[3]);footValues[4]=xsFmt(totals[4]);
+            footValues[5]=xsFmt(totals[5]);footValues[6]=xsFmt(totals[6]);
+            footValues[7]=xsFmt(totals[7]);footValues[8]=tp+'%';
+            footValues[9]=xsFmt(totals[9]);footValues[10]=xsFmt(totals[10]);
+            footValues[11]=xsFmt(ta);footValues[12]=PG.d;footValues[13]='—';
+            footValues[14]=PG.a;footValues[15]='—';footValues[16]=PG.m6;
+            const first=vis.find(k=>k<3),n3=vis.filter(k=>k<3).length;
+            const foot=vis.map(k=>{
+                if(k===first)return '<td colspan="'+n3+'">گرینڈ ٹوٹل</td>';
+                if(k<3)return '';
+                return '<td class="xn">'+xsEsc(String(footValues[k]??''))+'</td>';
+            }).join('');
+            const el=document.createElement('div');el.className='xs';el.id='exportSheet';
+            el.style.width=Math.min(1800,Math.max(720,160+vis.filter(i=>i!==19).length*92+(vis.includes(19)?380:0)))+'px';
             el.innerHTML=`<div class="xh"><h1>خصوصی بکس جائزہ فارم</h1></div>
 <div class="xi"><div><b>صوبہ:</b><span>${xsEsc(txt('provinceDisplay'))}</span></div><div><b>ڈویژن:</b><span>${xsEsc(txt('divisionDisplay'))}</span></div><div><b>تاریخ:</b><span>${xsEsc(txt('closingDateDisplay'))}</span></div></div>
-<table><thead><tr>${head}</tr></thead>
-<tbody>${body}</tbody>
-<tfoot><tr>${foot}</tr></tfoot></table>
+<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody><tfoot><tr>${foot}</tr></tfoot></table>
 <div class="xf"><span>* رسائی = کھلے + خالی + بند</span><span>* نو رسائی = بکس − رسائی</span><span>* فیصد رسائی = (رسائی ÷ بکس) × 100</span><span>* اوسط = عطیات ÷ کھلے بکس</span></div>`;
             return el;
         }
