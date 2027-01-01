@@ -2665,7 +2665,7 @@ const groups=new Map(),curBoxes=new Map(),canonBox=bx=>{const b=BM[bx];return b&
 rows.forEach(r=>{
 if(r.st!=='Normal Collection'||!r.m)return;
 const key=rowGroup(r),g=groups.get(key)||{months:new Map()};groups.set(key,g);
-const bx=canonBox(r.bx),mo=g.months.get(r.m)||{am:0,boxes:new Set()};mo.am+=Number(r.a)||0;mo.boxes.add(bx);g.months.set(r.m,mo);
+const bx=String(r.bx||'').trim().toUpperCase(),mo=g.months.get(r.m)||{am:0,boxes:new Set()};mo.am+=Number(r.a)||0;mo.boxes.add(bx);g.months.set(r.m,mo);
 if(r.m===month){const x=curBoxes.get(bx)||{am:0,key:boxGroup({zim:r.Z}),bt:r.BT};x.am+=Number(r.a)||0;if(!x.d||r.d>=x.d){x.key=boxGroup({zim:r.Z});x.bt=r.BT;x.d=r.d}curBoxes.set(bx,x)}
 });
 const out=new Map();
@@ -4670,7 +4670,7 @@ function frBuild(silent){
  const eligible=r=>{if(r.st!=='Normal Collection')return false;if((fv&&svZ(r.Z)!==fv)||(fd&&r.D!==fd)||(fz&&r.Z!==fz)||!dvOk(r.dv,r.D)||(fa&&!faM(r.AR))||(ft&&r.TH!==ft)||(fb?r.BT!==fb:!isK(r)))return false;return true};
  /* موجودہ رپورٹ ماہ کے ذمہ دار نام اور Emp Code کی تصدیق؛ تاریخی حساب براہِ راست Emp Code سے گروپ ہوگا۔ */
  const currentNames={};ALL.forEach(r=>{const mo=String(r.d||'').slice(0,7),en=String(r.en||'').trim(),ec=String(r.ec||'').trim();if(mo!==ym||!en||!ec||!eligible(r))return;(currentNames[ec]=currentNames[ec]||new Set()).add(en)});
- const months={};ALL.forEach(r=>{const mo=String(r.d||'').slice(0,7),raw=String(r.bx||'').trim().toUpperCase(),c=canon(raw),ec=String(r.ec||'').trim();if(!mo||!raw||!ec||!eligible(r))return;const names=currentNames[ec];if(!names||names.size!==1)return;const g=months[ec]=months[ec]||{},x=g[mo]=g[mo]||{boxes:{}};x.boxes[c]=(x.boxes[c]||0)+(+r.a||0)});
+ const months={};ALL.forEach(r=>{const mo=String(r.d||'').slice(0,7),raw=String(r.bx||'').trim().toUpperCase(),ec=String(r.ec||'').trim();if(!mo||!raw||!ec||!eligible(r))return;const names=currentNames[ec];if(!names||names.size!==1)return;const g=months[ec]=months[ec]||{},x=g[mo]=g[mo]||{boxes:{}};x.boxes[raw]=(x.boxes[raw]||0)+(+r.a||0)});
  const topMap={},avgMap={},currentMap={};Object.keys(months).forEach(ec=>{const names=currentNames[ec];if(!names||names.size!==1)return;const en=[...names][0];let best=null,bestAvg=null,cur=null;Object.keys(months[ec]).forEach(mo=>{const vals=Object.values(months[ec][mo].boxes),d=vals.reduce((a,b)=>a+b,0),o=vals.filter(v=>v>0).length,v={d,o,m:mo},av=o?d/o:0;if(mo===ym)cur=v;if(mo!==ym&&o>0&&(!best||d>best.d||(d===best.d&&mo>best.m)))best=v;if(mo!==ym&&o>0&&(!bestAvg||av>bestAvg.avg||(av===bestAvg.avg&&mo>bestAvg.m)))bestAvg={d,o,m:mo,avg:av}});if(best)topMap[en]=best;if(bestAvg)avgMap[en]=bestAvg;if(cur)currentMap[en]=cur});
  let M6={},a6='',b6='';try{const am=AM.filter(x=>x<=ym).slice(-6);a6=am[0]||'';b6=am[am.length-1]||'';weak6BoxSet(am,b=>!!U[canon(b.bx)]).forEach(bx=>{const b=BM[bx],cb=b&&U[canon(b.bx)];if(cb)M6[cb.en]=(M6[cb.en]||0)+1})}catch(e2){M6=null;console.error(e2)}
  window.frSetPrev(topMap,avgMap,currentMap,M6,a6,b6)}}catch(e){console.error(e)}
