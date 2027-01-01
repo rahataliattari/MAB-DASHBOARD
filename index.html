@@ -4666,7 +4666,7 @@ function frBuild(silent){
     if(nm2.length)return{d:nm2[nm2.length-1].d,cb,st:'Normal Collection',a:nm2.reduce((t,r)=>t+r.a,0)};
     const l=es[es.length-1];return{d:l.d,cb,st:isE(l)?'Box Empty':'Shop Closed',a:0}});
   if(!rows.length){const g=document.getElementById('frMsg');if(g)g.textContent='⚠️ منتخب تاریخوں/فلٹرز میں کوئی ریکارڈ نہیں ملا۔';if(!silent)alert('منتخب تاریخوں/فلٹرز میں کوئی ریکارڈ نہیں ملا۔');return}
-  try{const ym=(to||from||'').slice(0,7);if(ym&&window.frSetPrev){
+  try{const ym=(to||from||AM[AM.length-1]||'').slice(0,7);if(ym&&window.frSetPrev){
  const months={};ALL.forEach(r=>{const mo=String(r.d||'').slice(0,7),c=canon(r.bx);if(!mo||!U[c])return;const en=U[c].en,g=months[en]=months[en]||{},x=g[mo]=g[mo]||{boxes:{}};if(!isE(r)&&!isC(r))x.boxes[c]=(x.boxes[c]||0)+(+r.a||0)});
  const topMap={},currentMap={};Object.keys(months).forEach(en=>{let best=null,cur=null;Object.keys(months[en]).forEach(mo=>{const vals=Object.values(months[en][mo].boxes),d=vals.reduce((a,b)=>a+b,0),o=vals.filter(v=>v>0).length,v={d,o,m:mo};if(mo===ym)cur=v;if(mo!==ym&&o>0&&(!best||d>best.d||(d===best.d&&mo>best.m)))best=v});if(best)topMap[en]=best;if(cur)currentMap[en]=cur});
  let M6={},a6='',b6='';try{const am=AM.filter(x=>x<=ym).slice(-6);a6=am[0]||'';b6=am[am.length-1]||'';weak6BoxSet(am,b=>!!U[canon(b.bx)]).forEach(bx=>{const b=BM[bx],cb=b&&U[canon(b.bx)];if(cb)M6[cb.en]=(M6[cb.en]||0)+1})}catch(e2){M6=null;console.error(e2)}
