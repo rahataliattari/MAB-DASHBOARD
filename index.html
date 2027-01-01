@@ -5958,50 +5958,7 @@ th=t=>`<th style="background:#0f766e;color:#fff;padding:5px 3px;font-size:11.5px
 cell={z:r=>td('<b>'+esc(r.en||'—')+'</b><br><span style="color:#0f766e;font-weight:700">'+esc(r.ec||'')+'</span>'),bx:r=>td('<b style="color:#0f766e">'+esc(r.bx)+'</b>'+(r.np?'<br><b style="color:#b91c1c;font-size:10.5px;line-height:max(1.4,var(--lhm,1.95))">'+CLNP+'</b>':'')),bt:r=>td(esc(r.bt||'—'),'text-align:center'),ow:r=>td('<b>'+esc(r.ow||'—')+'</b><br><span style="color:#64748b">'+esc(r.sn||'—')+'</span>'+(r.cur?clCB('اب: <b>'+esc(r.cur.ow||'—')+'</b><br>'+esc(r.cur.sn||'—')):'')),ph:r=>td((r.ph?r.ph.split('،').map(x=>esc(x.trim())).join('<br>'):'—')+(r.cur&&r.cur.ph?clCB(r.cur.ph.split('،').map(x=>esc(x.trim())).join('<br>')):''),'white-space:nowrap;direction:ltr;text-align:center'),ad:r=>td((r.ad?esc(r.ad):(r.adx?'<span style="color:#b91c1c">ایڈریس فائل میں خراب ہے</span>':'—'))+(r.cur&&r.cur.ad?clCB(esc(r.cur.ad)):'')),t:r=>td('<b>'+F(r.t)+'</b>','text-align:center;white-space:nowrap;color:#0f766e'),c:r=>td(r.ci<0?'—':'<b style="color:'+(r.ci<2?'#b91c1c':'#15803d')+'">'+KC[r.ci][4]+'</b>','text-align:center'),cm:r=>td(clCmGet(r.bx)?esc(clCmGet(r.bx)).replace(/\n/g,'<br>'):'—'),mm:r=>td(MI.map(j=>{const v=clMvT(r,j),bad=!(r.v[j]||v=='—');return'<div style="display:flex;justify-content:space-between;gap:8px;white-space:nowrap;line-height:max(1.7,var(--lhm,1.95))"><span style="color:#64748b;font-size:11px">'+esc(clML(ms[j]))+'</span><b style="font-size:12.5px;'+(bad?'color:#b91c1c':'')+'">'+v+(r.pv&&r.pv.mm[j]!==undefined?'<span style="color:#b45309;font-size:10px;margin-right:4px">↩️'+(r.pv.mm[j]>=r.v[j]?'':F(r.pv.mm[j])+' ')+'پچھلا</span>':'')+'</b></div>'}).join(''))};
 return`<div style="width:${WW+8}px;padding:4px;box-sizing:border-box;background:#fff"><div style="width:${WW}px;direction:rtl;background:#fff;color:#0f172a;font-family:'Poppins','Noto Nastaliq Urdu','Jameel Noori Nastaleeq','Noto Sans Arabic',sans-serif;padding:10px 10px 4px;box-sizing:border-box;border:3px solid #0f766e;border-radius:12px"><div style="background:linear-gradient(135deg,#0f766e,#0b3d46);color:#fff;border-radius:10px;padding:8px 12px;margin-bottom:8px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div style="font-size:18px;font-weight:800;line-height:max(1.6,var(--lhm,1.95))">${esc(title)}</div><span style="background:rgba(255,255,255,.2);border-radius:6px;padding:1px 9px;font-size:13px;font-weight:700;white-space:nowrap;line-height:max(1.7,var(--lhm,1.95))">🏷️ بکس ٹائپ: ${esc(bts)}</span></div><div style="font-size:12px;margin-top:0;line-height:max(1.6,var(--lhm,1.95))">${esc(sub)} — ${ms.map(fm).join(' | ')} | کل ${N} بکس | صفحہ ${p}/${P}</div></div><table style="width:${Wt}px;table-layout:fixed;border-collapse:collapse"><colgroup><col style="width:${NW}px">${C.map(c=>'<col style="width:'+cw(c[0])+'px">').join('')}</colgroup><thead><tr>${th('#')}${C.map(c=>th(c[1])).join('')}</tr></thead><tbody>`+R.map((r,i)=>r.pv?clPvImg(r,i,C,cell,td,ms,MI,off):`<tr style="background:${i%2?'#f1f5f9':'#fff'}">${td(off+i+1,'text-align:center')}${C.map(c=>c[0][0]=='m'&&c[0]!='mm'?td(clMvT(r,+c[0].slice(1)),'text-align:center;white-space:nowrap'+(r.v[+c[0].slice(1)]||clMvT(r,+c[0].slice(1))=='—'?'':';color:#b91c1c;font-weight:700')):cell[c[0]](r)).join('')}</tr>`).join('')+`</tbody></table><div style="text-align:center;font-size:10.5px;color:#64748b;margin-top:3px;line-height:max(1.4,var(--lhm,1.95))">ڈونیشن بکس ڈیش بورڈ</div></div></div>`}
 async function clShot(html){const fl=document.querySelector('link[href*="fonts.googleapis"]'),fr=document.createElement('iframe');fr.style.cssText='position:fixed;left:-30000px;top:0;width:2400px;height:3000px;border:0';fr.srcdoc='<!DOCTYPE html><html dir="rtl" lang="ur"><head><meta charset="utf-8">'+(fl?'<link rel="stylesheet" href="'+fl.href+'">':'')+'<style>html,body{margin:0;padding:0;background:#fff}</style></head><body>'+html+'
-<script id="page-wide-touch-scroll">
-/* موبائل پر صفحے کے خالی حصے سے افقی سوائپ کرنے پر قریب ترین نظر آنے والی جدول بھی سکرول ہو */
-(function(){
-  if(!('ontouchstart' in window))return;
-  var start=null, target=null, lastX=0, active=false;
-  var selectors='.ov,.rwt,.nrw,.drw,.clw,.t3tb';
-  function pick(y){
-    var best=null,score=Infinity;
-    document.querySelectorAll(selectors).forEach(function(el){
-      var r=el.getBoundingClientRect();
-      if(r.width<40||r.height<12||el.scrollWidth<=el.clientWidth+4)return;
-      if(r.bottom<0||r.top>innerHeight)return;
-      var cy=Math.max(r.top,Math.min(y,r.bottom));
-      var d=Math.abs(y-cy)+(r.width-el.clientWidth)*.001;
-      if(d<score){score=d;best=el}
-    });
-    return best;
-  }
-  document.addEventListener('touchstart',function(e){
-    if(!e.touches||e.touches.length!==1){start=null;target=null;return}
-    var t=e.target;
-    if(t.closest('input,textarea,select,button,a,[contenteditable="true"],.side,#md,.hrbd')){start=null;target=null;return}
-    if(t.closest(selectors)){start=null;target=null;return}
-    var p=e.touches[0];
-    target=pick(p.clientY);start={x:p.clientX,y:p.clientY};lastX=p.clientX;active=false;
-  },{passive:true});
-  document.addEventListener('touchmove',function(e){
-    if(!start||!target||!e.touches||e.touches.length!==1)return;
-    var p=e.touches[0],dx=p.clientX-start.x,dy=p.clientY-start.y;
-    if(!active){
-      if(Math.abs(dx)<9&&Math.abs(dy)<9)return;
-      if(Math.abs(dy)>=Math.abs(dx))return;
-      active=true;
-    }
-    if(Math.abs(dx)>Math.abs(dy)){
-      e.preventDefault();
-      target.scrollLeft-=p.clientX-lastX;
-      lastX=p.clientX;
-    }
-  },{passive:false});
-  document.addEventListener('touchend',function(){start=null;target=null;active=false},{passive:true});
-  document.addEventListener('touchcancel',function(){start=null;target=null;active=false},{passive:true});
-})();
-</script>
+
 </body></html>';const ld=new Promise(ok=>{fr.onload=ok;setTimeout(ok,8000)});document.body.appendChild(fr);try{await ld;const d=fr.contentDocument;try{await Promise.race([d.fonts.ready,new Promise(r=>setTimeout(r,4000))])}catch(e){}const tg=d.body.firstElementChild,tw=Math.ceil(tg.scrollWidth||tg.offsetWidth),th2=Math.ceil(tg.scrollHeight||tg.offsetHeight);fr.style.width=(tw+20)+'px';fr.style.height=(th2+20)+'px';return await html2canvas(tg,{scale:Math.max(1.5,Math.min(tw>1400?2:3,Math.sqrt(12e6/Math.max(1,tw*th2)))),backgroundColor:'#ffffff',useCORS:true,logging:false,width:tw,height:th2,windowWidth:tw+20,windowHeight:th2+20})}finally{fr.remove()}}
 async function clImgShare(rows,title,sub,name,wz){if(!rows.length){alert('بھیجنے کیلئے کوئی بکس نہیں۔');return}if(typeof html2canvas=='undefined'){alert('تصویر بنانے والی لائبریری لوڈ نہیں ہوئی (انٹرنیٹ چیک کریں)');return}
 const ms=CLMS,PS=18,pg=[],files=[],sf=String(name||'list').replace(/[^\w\u0600-\u06ff]+/g,'_');for(let i=0;i<rows.length;i+=PS)pg.push(rows.slice(i,i+PS));clSt('⏳ HD تصویر بن رہی ہے…');
@@ -7281,6 +7238,39 @@ window.frSetPrev=function(top,cur,m6,a,b){var t={},c={},q={},ql={},qo={};Object.
  P={top:t,cur:c,h6:m6!==null&&m6!==undefined,m6map:q,m6l:ql,m6o:qo,m6a:a||'',m6b:b||''};try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}refresh()};
 function init(){var tb=tbody();if(!tb)return;refresh();new MutationObserver(refresh).observe(tb,{childList:true});tb.addEventListener('focusout',function(e){if(e.target.cellIndex===2)refresh()})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+
+<script id="page-wide-touch-scroll">
+(function(){
+  if(!('ontouchstart' in window))return;
+  var start=null,target=null,lastX=0,active=false;
+  var selectors='.ov,.rwt,.nrw,.drw,.clw,.t3tb';
+  function pick(y){
+    var best=null,score=Infinity;
+    document.querySelectorAll(selectors).forEach(function(el){
+      var r=el.getBoundingClientRect();
+      if(r.width<40||r.height<12||el.scrollWidth<=el.clientWidth+4||r.bottom<0||r.top>innerHeight)return;
+      var cy=Math.max(r.top,Math.min(y,r.bottom)),d=Math.abs(y-cy);
+      if(d<score){score=d;best=el}
+    });
+    return best;
+  }
+  document.addEventListener('touchstart',function(e){
+    if(!e.touches||e.touches.length!==1){start=target=null;return}
+    var t=e.target;
+    if(t.closest('input,textarea,select,button,a,[contenteditable="true"],.side,#md,.hrbd')||t.closest(selectors)){start=target=null;return}
+    var p=e.touches[0];target=pick(p.clientY);start={x:p.clientX,y:p.clientY};lastX=p.clientX;active=false;
+  },{passive:true});
+  document.addEventListener('touchmove',function(e){
+    if(!start||!target||!e.touches||e.touches.length!==1)return;
+    var p=e.touches[0],dx=p.clientX-start.x,dy=p.clientY-start.y;
+    if(!active){if(Math.abs(dx)<9&&Math.abs(dy)<9)return;if(Math.abs(dy)>=Math.abs(dx))return;active=true}
+    if(Math.abs(dx)>Math.abs(dy)){e.preventDefault();target.scrollLeft-=p.clientX-lastX;lastX=p.clientX}
+  },{passive:false});
+  function reset(){start=target=null;active=false}
+  document.addEventListener('touchend',reset,{passive:true});
+  document.addEventListener('touchcancel',reset,{passive:true});
 })();
 </script>
 </body></html>
