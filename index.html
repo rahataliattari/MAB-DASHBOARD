@@ -7190,7 +7190,7 @@ function nk(t){return String(t||'').replace(/\s+/g,' ').trim().toLowerCase()}
 function lo(t){return nk(t).replace(/\([^)]*\)/g,'').replace(/[^a-z\u0600-\u06ff]/g,'')}
 function fmt(n){return Math.round(Number(n)||0).toLocaleString('en-US')}
 function sg(n){n=Number(n)||0;return (n>0?'+':n<0?'−':'')+fmt(Math.abs(n))}
-function mon(ym){var m=+String(ym||'').slice(5,7);return (MON[m-1]||'')+(ym?' '+String(ym).slice(0,4):'')}
+function mon(ym){var m=+String(ym||'').slice(5,7);return MON[m-1]||''}
 function tbody(){return document.getElementById('reportTbody')}
 var used6={};
 function find(map,lmap,name,used){var k=map[name]!==undefined?name:(lmap[lo(name)]||null);if(k===null||used[k])return null;used[k]=1;return k}
@@ -7212,7 +7212,7 @@ function fill(tr){
  if(!n){[td,dd,ta,ad,q].forEach(function(x){x.textContent=''});return}
  var t=P.top[n],cur=P.cur[n];
  td.textContent=t&&t.o?mon(t.m)+' · '+fmt(t.d):'—';
- ta.textContent=t&&t.o?fmt(t.d/t.o):'—';
+ ta.textContent=t&&t.o?mon(t.m)+' · '+fmt(t.d/t.o):'—';
  dd.textContent=t&&cur?sg(cur.d-t.d):'—';
  ad.textContent=t&&cur?sg((cur.o?cur.d/cur.o:0)-(t.o?t.d/t.o:0)):'—';
  var k=find(P.m6map,P.m6l,n,used6);q.textContent=P.h6?String(k===null?0:P.m6map[k]):'—';q.dataset.n=P.h6?(k===null?0:P.m6map[k]):'';
