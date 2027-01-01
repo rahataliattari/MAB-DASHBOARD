@@ -4514,6 +4514,7 @@ text += `💡 *پالیسیز:*\n`;
                 const g=i=>c[i].innerText.trim();
                 const box=xsNum(g(3)),op=xsNum(g(4)),em=xsNum(g(5)),cl=xsNum(g(6)),don=xsNum(g(10));
                 const dis=g(1),zim=g(2);
+                if(op<=0) return; // Hide zero-working responsible rows in the exported image only.
                 if(!dis&&!zim&&!box&&!op&&!em&&!cl&&!don) return;
                 const reach=op+em+cl,no=Math.max(0,box-reach);
                 const pct=box>0?Math.round(reach/box*100):0;
