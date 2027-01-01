@@ -2664,7 +2664,7 @@ if(!/سپروائزر|بکس ذمہ دار/.test(label))return;
 const kind=/سپروائزر/.test(label)?'summary':'detail',key='sv_table_'+kind+'_v1';
 let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){}
 const heads=[...table.querySelectorAll('thead tr:first-child th')],rows=[...table.querySelectorAll('tr')];
-if(!heads.length)return;
+if(heads.length<=3)return; // leave supervisor management table untouched
 let cg=table.querySelector(':scope > colgroup');
 if(!cg){cg=document.createElement('colgroup');table.insertBefore(cg,table.firstChild)}
 while(cg.children.length<heads.length)cg.appendChild(document.createElement('col'));
