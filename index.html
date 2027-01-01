@@ -4668,9 +4668,9 @@ function frBuild(silent){
   if(!rows.length){const g=document.getElementById('frMsg');if(g)g.textContent='⚠️ منتخب تاریخوں/فلٹرز میں کوئی ریکارڈ نہیں ملا۔';if(!silent)alert('منتخب تاریخوں/فلٹرز میں کوئی ریکارڈ نہیں ملا۔');return}
   try{const ym=(to||from||AM[AM.length-1]||'').slice(0,7);if(ym&&window.frSetPrev){
  const months={};ALL.forEach(r=>{const mo=String(r.d||'').slice(0,7),raw=String(r.bx||'').trim().toUpperCase(),c=canon(raw),en=String(r.en||'').trim();if(!mo||!raw||!en||r.st!=='Normal Collection')return;/* تاریخی ٹاپ ماہ کے لیے اسی کلیکشن ریکارڈ کی اپنی ذمہ دار، باکس قسم اور علاقائی معلومات استعمال ہوں؛ موجودہ ماسٹر BM/U کی معلومات سے پرانی نسبت تبدیل نہ ہو */if((fv&&svZ(r.Z)!==fv)||(fd&&r.D!==fd)||(fz&&r.Z!==fz)||!dvOk(r.dv,r.D)||(fa&&!faM(r.AR))||(ft&&r.TH!==ft)||(fb?r.BT!==fb:!isK(r)))return;const g=months[en]=months[en]||{},x=g[mo]=g[mo]||{boxes:{}};x.boxes[c]=(x.boxes[c]||0)+(+r.a||0)});
- const topMap={},currentMap={};Object.keys(months).forEach(en=>{let best=null,cur=null;Object.keys(months[en]).forEach(mo=>{const vals=Object.values(months[en][mo].boxes),d=vals.reduce((a,b)=>a+b,0),o=vals.filter(v=>v>0).length,v={d,o,m:mo};if(mo===ym)cur=v;if(mo!==ym&&o>0&&(!best||d>best.d||(d===best.d&&mo>best.m)))best=v});if(best)topMap[en]=best;if(cur)currentMap[en]=cur});
+ const topMap={},avgMap={},currentMap={};Object.keys(months).forEach(en=>{let best=null,bestAvg=null,cur=null;Object.keys(months[en]).forEach(mo=>{const vals=Object.values(months[en][mo].boxes),d=vals.reduce((a,b)=>a+b,0),o=vals.filter(v=>v>0).length,v={d,o,m:mo},av=o?d/o:0;if(mo===ym)cur=v;if(mo!==ym&&o>0&&(!best||d>best.d||(d===best.d&&mo>best.m)))best=v;if(mo!==ym&&o>0&&(!bestAvg||av>bestAvg.avg||(av===bestAvg.avg&&mo>bestAvg.m)))bestAvg={d,o,m:mo,avg:av}});if(best)topMap[en]=best;if(bestAvg)avgMap[en]=bestAvg;if(cur)currentMap[en]=cur});
  let M6={},a6='',b6='';try{const am=AM.filter(x=>x<=ym).slice(-6);a6=am[0]||'';b6=am[am.length-1]||'';weak6BoxSet(am,b=>!!U[canon(b.bx)]).forEach(bx=>{const b=BM[bx],cb=b&&U[canon(b.bx)];if(cb)M6[cb.en]=(M6[cb.en]||0)+1})}catch(e2){M6=null;console.error(e2)}
- window.frSetPrev(topMap,currentMap,M6,a6,b6)}}catch(e){console.error(e)}
+ window.frSetPrev(topMap,avgMap,currentMap,M6,a6,b6)}}catch(e){console.error(e)}
   const coll=[['Collection Date','Division','District','Zimmadar','Collection Status','Amount']].concat(rows.map(r=>[r.d,r.cb.dv||'',r.cb.di,r.cb.en,r.st,String(r.a)]));
   const boxes=Object.values(U);let mst,useAD=false;
   if(typeof AD!=='undefined'&&AD&&AD.rows&&AD.rows.length){
@@ -7214,19 +7214,20 @@ function fill(tr){
  var c=tr.children,n=nk(c[2]?c[2].innerText:''),td=tr.querySelector('.top-don'),dd=tr.querySelector('.top-diff'),ta=tr.querySelector('.top-avg'),ad=tr.querySelector('.top-avg-diff'),q=tr.querySelector('.prev-m6');
  if(!td||!dd||!ta||!ad||!q)return;
  if(!n){[td,dd,ta,ad,q].forEach(function(x){x.textContent=''});return}
- var t=P.top[n],cur=P.cur[n];
+ var t=P.top[n],v=P.avg[n],cur=P.cur[n];
  td.textContent=t&&t.o?mon(t.m)+' · '+fmt(t.d):'—';
- ta.textContent=t&&t.o?mon(t.m)+' · '+fmt(t.d/t.o):'—';
+ ta.textContent=v&&v.o?mon(v.m)+' · '+fmt(v.avg):'—';
  dd.textContent=t&&cur?sg(cur.d-t.d):'—';
- ad.textContent=t&&cur?sg((cur.o?cur.d/cur.o:0)-(t.o?t.d/t.o:0)):'—';
+ ad.textContent=v&&cur?sg((cur.o?cur.d/cur.o:0)-(v.avg||0)):'—';
  var k=find(P.m6map,P.m6l,n,used6);q.textContent=P.h6?String(k===null?0:P.m6map[k]):'—';q.dataset.n=P.h6?(k===null?0:P.m6map[k]):'';
 }
 window.frPrevGrand=function(){
- var td=0,to=0,cd=0,co=0;
+ var td=0,to=0,ad=0,ao=0,cd=0,co=0;
  Object.keys(P.top||{}).forEach(function(k){var t=P.top[k];if(t){td+=Number(t.d)||0;to+=Number(t.o)||0}});
+ Object.keys(P.avg||{}).forEach(function(k){var v=P.avg[k];if(v){ad+=Number(v.d)||0;ao+=Number(v.o)||0}});
  Object.keys(P.cur||{}).forEach(function(k){var c=P.cur[k];if(c){cd+=Number(c.d)||0;co+=Number(c.o)||0}});
  var m6=0;Object.keys(P.m6map||{}).forEach(function(k){m6+=Number(P.m6map[k])||0});
- return {top:to?fmt(td):'—',diff:to&&co?sg(cd-td):'—',avg:to?fmt(td/to):'—',avgDiff:to&&co?sg(cd/co-td/to):'—',m6:P.h6?fmt(m6):'—'};
+ return {top:to?fmt(td):'—',diff:to&&co?sg(cd-td):'—',avg:ao?fmt(ad/ao):'—',avgDiff:ao&&co?sg(cd/co-ad/ao):'—',m6:P.h6?fmt(m6):'—'};
 };
 function note(){var p=document.getElementById('frColPanel');if(!p)return;var e=document.getElementById('frM6Note');if(!e){e=document.createElement('div');e.id='frM6Note';e.className='no-print';p.insertAdjacentElement('afterend',e)}
  var miss=[],cnt=0;if(P.h6)Object.keys(P.m6map).forEach(function(k){if(!used6[k]){miss.push((P.m6o[k]||k)+' ('+P.m6map[k]+')');cnt+=Number(P.m6map[k])||0}});
@@ -7236,8 +7237,8 @@ function refresh(){var tb=tbody();if(!tb)return;used6={};tb.querySelectorAll('tr
  var g=window.frPrevGrand();[['gtTopDon',g.top],['gtTopDiff',g.diff],['gtTopAvg',g.avg],['gtTopAvgDiff',g.avgDiff],['gtM6',g.m6]].forEach(function(x){var e=document.getElementById(x[0]);if(e){e.textContent=x[1];e.style.direction='ltr';e.style.unicodeBidi='isolate'}});
  document.querySelectorAll('.frM6Mon').forEach(function(e){e.textContent=P.h6?'('+mon(P.m6a)+' تا '+mon(P.m6b)+')':''});note()}
 window.frPrevRefresh=refresh;
-window.frSetPrev=function(top,cur,m6,a,b){var t={},c={},q={},ql={},qo={};Object.keys(top||{}).forEach(function(k){t[nk(k)]=top[k]});Object.keys(cur||{}).forEach(function(k){c[nk(k)]=cur[k]});Object.keys(m6||{}).forEach(function(k){var n=nk(k);q[n]=(q[n]||0)+(Number(m6[k])||0);qo[n]=k;var l=lo(k);if(l)ql[l]=n});
- P={top:t,cur:c,h6:m6!==null&&m6!==undefined,m6map:q,m6l:ql,m6o:qo,m6a:a||'',m6b:b||''};try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}refresh()};
+window.frSetPrev=function(top,avg,cur,m6,a,b){var t={},v={},c={},q={},ql={},qo={};Object.keys(top||{}).forEach(function(k){t[nk(k)]=top[k]});Object.keys(avg||{}).forEach(function(k){v[nk(k)]=avg[k]});Object.keys(cur||{}).forEach(function(k){c[nk(k)]=cur[k]});Object.keys(m6||{}).forEach(function(k){var n=nk(k);q[n]=(q[n]||0)+(Number(m6[k])||0);qo[n]=k;var l=lo(k);if(l)ql[l]=n});
+ P={top:t,avg:v,cur:c,h6:m6!==null&&m6!==undefined,m6map:q,m6l:ql,m6o:qo,m6a:a||'',m6b:b||''};try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}refresh()};
 function init(){var tb=tbody();if(!tb)return;refresh();new MutationObserver(refresh).observe(tb,{childList:true});tb.addEventListener('focusout',function(e){if(e.target.cellIndex===2)refresh()})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
