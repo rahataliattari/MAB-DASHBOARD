@@ -4290,10 +4290,29 @@ const LS={g:k=>{try{return window.localStorage.getItem(k)}catch(e){return null}}
                 const header = headers[index];
                 const cell = cells[index];
                 if (!header || !cell) return;
-                const label = header.innerText.replace(/\\s+/g, ' ').trim();
-                const value = cell.innerText.replace(/\\s+/g, ' ').trim();
+
+                let label = header.innerText.replace(/\\s+/g, ' ').trim();
+                let value = cell.innerText.replace(/\\s+/g, ' ').trim();
                 if (!label) return;
-                text += `▪️ *${label}:* ${value || '—'}\n`;
+
+                // Use words instead of plus/minus signs in follow-up messages.
+                if (index === 13 || index === 15) {
+                    value = value
+                        .replace(/^\\s*\\+\\s*/, 'اضافہ ')
+                        .replace(/^\\s*[−–-]\\s*/, 'کمی ');
+                }
+
+                if (index === 16) label = 'مسلسل 6 ماہ 1000 سے کم تعداد';
+                if (index === 17) label = 'کمزور ترین (1 سے 500 تک)';
+                if (index === 18) label = 'کمزور (500 سے 999 تک)';
+
+                // Omit these three metrics when their count is zero or blank.
+                if (index >= 16 && index <= 18) {
+                    const numericValue = Number(value.replace(/[،,\\s]/g, '').replace(/[−–-]/g, ''));
+                    if (!value || value === '—' || value === '-' || numericValue === 0) return;
+                }
+
+                text += `▪️ *${label}:* ${value || '—'}\\n`;
             });
 
             text += `\nجزاک اللہ خیراً!`;
