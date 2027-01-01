@@ -4669,7 +4669,7 @@ function frBuild(silent){
   try{const ym=(to||from||'').slice(0,7);if(ym&&window.frSetPrev){
  const months={};ALL.forEach(r=>{const mo=String(r.d||'').slice(0,7),c=canon(r.bx);if(!mo||!U[c])return;const en=U[c].en,g=months[en]=months[en]||{},x=g[mo]=g[mo]||{boxes:{}};if(!isE(r)&&!isC(r))x.boxes[c]=(x.boxes[c]||0)+(+r.a||0)});
  const topMap={},currentMap={};Object.keys(months).forEach(en=>{let best=null,cur=null;Object.keys(months[en]).forEach(mo=>{const vals=Object.values(months[en][mo].boxes),d=vals.reduce((a,b)=>a+b,0),o=vals.filter(v=>v>0).length,v={d,o,m:mo};if(mo===ym)cur=v;if(mo!==ym&&o>0&&(!best||d>best.d||(d===best.d&&mo>best.m)))best=v});if(best)topMap[en]=best;if(cur)currentMap[en]=cur});
- let M6={},a6='',b6='';try{const am=clAM().slice(-6);a6=am[0]||'';b6=am[am.length-1]||'';weak6BoxSet(am,b=>!!U[canon(b.bx)]).forEach(bx=>{const b=BM[bx],cb=b&&U[canon(b.bx)];if(cb)M6[cb.en]=(M6[cb.en]||0)+1})}catch(e2){M6=null;console.error(e2)}
+ let M6={},a6='',b6='';try{const am=AM.filter(x=>x<=ym).slice(-6);a6=am[0]||'';b6=am[am.length-1]||'';weak6BoxSet(am,b=>!!U[canon(b.bx)]).forEach(bx=>{const b=BM[bx],cb=b&&U[canon(b.bx)];if(cb)M6[cb.en]=(M6[cb.en]||0)+1})}catch(e2){M6=null;console.error(e2)}
  window.frSetPrev(topMap,currentMap,M6,a6,b6)}}catch(e){console.error(e)}
   const coll=[['Collection Date','Division','District','Zimmadar','Collection Status','Amount']].concat(rows.map(r=>[r.d,r.cb.dv||'',r.cb.di,r.cb.en,r.st,String(r.a)]));
   const boxes=Object.values(U);let mst,useAD=false;
