@@ -4524,7 +4524,7 @@ text += `💡 *پالیسیز:*\n`;
                 ]);
             });
             const totals=rows.reduce((a,r)=>{
-                [3,4,5,6,7,9,10].forEach(i=>a[i]+=xsNum(r[i]));
+                [3,4,5,6,7,9,10,17,18].forEach(i=>a[i]+=xsNum(r[i]));
                 return a;
             },Array(20).fill(0));
             const tp=totals[3]>0?Math.round(totals[7]/totals[3]*100):0;
@@ -4548,8 +4548,9 @@ text += `💡 *پالیسیز:*\n`;
             footValues[5]=xsFmt(totals[5]);footValues[6]=xsFmt(totals[6]);
             footValues[7]=xsFmt(totals[7]);footValues[8]=tp+'%';
             footValues[9]=xsFmt(totals[9]);footValues[10]=xsFmt(totals[10]);
-            footValues[11]=xsFmt(ta);footValues[12]=PG.d;footValues[13]='—';
-            footValues[14]=PG.a;footValues[15]='—';footValues[16]=PG.m6;
+            footValues[11]=xsFmt(ta);footValues[12]=PG.top;footValues[13]=PG.diff;
+            footValues[14]=PG.avg;footValues[15]=PG.avgDiff;footValues[16]=PG.m6;
+            footValues[17]=xsFmt(totals[17]);footValues[18]=xsFmt(totals[18]);
             const first=vis.find(k=>k<3),n3=vis.filter(k=>k<3).length;
             const foot=vis.map(k=>{
                 if(k===first)return '<td colspan="'+n3+'">گرینڈ ٹوٹل</td>';
