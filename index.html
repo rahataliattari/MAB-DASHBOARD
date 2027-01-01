@@ -5877,13 +5877,13 @@ function clWeak6Allowed(b){const g=i=>($(i)||{}).value||'',r=clRows().find(x=>St
 function clK(v){v=parseInt(v);CLK=v>=1?Math.min(v,Math.min(6,AM.length)):0;CLN=60;clSync();clRender()}
 function clFil(skip){const q=CLQ.toLowerCase().trim();return CLA.filter(r=>['bt','sv','zm','di'].every(k=>k==skip||!CLF[k]||r[k]==CLF[k])&&(skip=='c'||CLF.c===''||clCat(r,CLF.c))&&(!q||r.sx.includes(q)))}
 function clSel(k){const c={};clFil(k).forEach(r=>c[r[k]]=(c[r[k]]||0)+1);return`<select aria-label="${CLL[k]}" onchange="clSet('${k}',this.value)"><option value="">${CLL[k]}: سب</option>`+Object.keys(c).sort((a,b)=>a.localeCompare(b)).map(x=>`<option value="${esc(x)}"${CLF[k]==x?' selected':''}>${esc(x)} (${c[x]})</option>`).join('')+'</select>'}
-function clSet(k,v){if(k=='c'){const a=CLF.c?CLF.c.split(','):[];if(v==='')CLF.c='';else{const i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);CLF.c=a.join(',')}}else CLF[k]=v;CLN=60;clRender()}
+function clSet(k,v){CLM6SET=null;if(k=='c'){const a=CLF.c?CLF.c.split(','):[];if(v==='')CLF.c='';else{const i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);CLF.c=a.join(',')}}else CLF[k]=v;CLN=60;clRender()}
 let CLCD=false;
 function clCo(){CLCD=!CLCD;clRender()}
 function clCdd(tot,cw,cc,nz0,neb,nm6,nm3){const it=[['w','⚠️ کمزور + کمزور ترین',cw]].concat(KC.map((c,i)=>[String(i),c[4],cc[i]]),[['eb','📭🔒 خالی / بند',neb],['m3','🗓️ لگاتار 3 ماہ 1000 سے کم',nm3],['m6','🗓️ 6 ماہ 1000 سے کم',nm6]]),sel=CLF.c===''?[]:CLF.c.split(','),lb=sel.length?sel.map(clCN).join(' + '):'سب ('+F(tot)+')';
 return `<div class="cdd"><button type="button" class="cddb" onclick="clCo()"><span>${esc(lb)}</span><span>${CLCD?'▴':'▾'}</span></button>${CLCD?`<div class="cddp"><label class="cddi"><input type="checkbox" ${sel.length?'':'checked'} onchange="clSet('c','')"><span>سب</span><b>(${F(tot)})</b></label>${it.map(x=>`<label class="cddi"><input type="checkbox" ${sel.includes(x[0])?'checked':''} onchange="clSet('c','${x[0]}')"><span>${x[1]}</span><b>(${F(x[2])})</b></label>`).join('')}<button type="button" class="ch" onclick="clCo()">✔ مکمل</button></div>`:''}</div>`}
 function clSort(k){CLS=CLS.k==k?{k,d:-CLS.d}:{k,d:CLT.includes(k)?1:-1};clRender()}
-let clQt;function clQin(v){CLQ=v;CLN=60;clearTimeout(clQt);clQt=setTimeout(clRender,250)}
+let clQt;function clQin(v){CLM6SET=null;CLQ=v;CLN=60;clearTimeout(clQt);clQt=setTimeout(clRender,250)}
 function clMore(a){const y=window.scrollY;CLN=a?1e9:CLN+60;clRender();window.scrollTo(0,y)}
 function clReset(){CLF={bt:'',sv:'',di:'',zm:'',c:''};CLK=0;CLOLD=false;clSync();CLQ='';const q=$('clq');if(q)q.value='';CLN=60;clRender()}
 function clCm(){CLM=!CLM;clRender()}
