@@ -4669,11 +4669,8 @@ function frBuild(silent){
   try{const ym=(to||from||'').slice(0,7);if(ym&&window.frSetPrev){
  const months={};ALL.forEach(r=>{const mo=String(r.d||'').slice(0,7),c=canon(r.bx);if(!mo||!U[c])return;const en=U[c].en,g=months[en]=months[en]||{},x=g[mo]=g[mo]||{boxes:{}};if(!isE(r)&&!isC(r))x.boxes[c]=(x.boxes[c]||0)+(+r.a||0)});
  const topMap={},currentMap={};Object.keys(months).forEach(en=>{let best=null,cur=null;Object.keys(months[en]).forEach(mo=>{const vals=Object.values(months[en][mo].boxes),d=vals.reduce((a,b)=>a+b,0),o=vals.filter(v=>v>0).length,v={d,o,m:mo};if(mo===ym)cur=v;if(mo!==ym&&o>0&&(!best||d>best.d||(d===best.d&&mo>best.m)))best=v});if(best)topMap[en]=best;if(cur)currentMap[en]=cur});
- let M6=null,a6='',b6='';try{if(typeof clRows=='function'&&typeof clCat=='function'&&typeof clAM=='function'){const am=clAM().slice(-6);a6=am[0]||'';b6=am[am.length-1]||'';M6={};clRows().forEach(r=>{if(!(fb?r.bt===fb:isK({bt:r.bt})))return;if(!clCat(r,'m6'))return;M6[r.en]=(M6[r.en]||0)+1})}}catch(e2){M6=null;console.error(e2)}
- if(!M6){const mons=[];{let yy=+ym.slice(0,4),mm=+ym.slice(5,7);for(let k=0;k<6;k++){mons.unshift(yy+'-'+String(mm).padStart(2,'0'));mm--;if(mm<1){mm=12;yy--}}}
- const m6s=new Set(mons),A6={},S6={};ALL.forEach(r=>{const mo=r.d.slice(0,7);if(!m6s.has(mo))return;const c=canon(r.bx);if(!U[c])return;const k=c+'|'+mo;if(isE(r)||isC(r))S6[k]=1;else A6[k]=(A6[k]||0)+r.a});
- M6={};Object.keys(U).forEach(c=>{let ok=true;for(const mo of mons){const x=A6[c+'|'+mo]||0;if(x>=1000||(x<1&&!S6[c+'|'+mo])){ok=false;break}}if(ok){const k=U[c].en;M6[k]=(M6[k]||0)+1}});a6=mons[0];b6=mons[5]}
- window.frSetPrev(topMap,currentMap,M6,a6,b6)}}catch(e){console.error(e)}
+ let M6={},a6='',b6='';try{const am=clAM().slice(-6);a6=am[0]||'';b6=am[am.length-1]||'';weak6BoxSet(am,b=>!!U[canon(b.bx)]).forEach(bx=>{const b=BM[bx],cb=b&&U[canon(b.bx)];if(cb)M6[cb.en]=(M6[cb.en]||0)+1})}catch(e2){M6=null;console.error(e2)}
+}
   const coll=[['Collection Date','Division','District','Zimmadar','Collection Status','Amount']].concat(rows.map(r=>[r.d,r.cb.dv||'',r.cb.di,r.cb.en,r.st,String(r.a)]));
   const boxes=Object.values(U);let mst,useAD=false;
   if(typeof AD!=='undefined'&&AD&&AD.rows&&AD.rows.length){
