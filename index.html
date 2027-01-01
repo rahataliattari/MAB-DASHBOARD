@@ -109,7 +109,7 @@ tr.c:hover td{background:var(--ps)}
 .xs td{padding:2px 10px;line-height:2.15;border:1px solid #cbd5e1;text-align:center;white-space:nowrap;vertical-align:middle}
 .xs td.xt{text-align:right;white-space:normal;word-break:normal;overflow-wrap:normal;min-width:70px;max-width:150px;line-height:1.9}
 .xs td.xn{font-feature-settings:"tnum";font-weight:700;font-family:'Poppins','Noto Nastaliq Urdu','Jameel Noori Nastaleeq','Noto Sans Arabic',sans-serif;font-size:17px;line-height:2.3}
-.xs th.xr{background:#b91c1c;border-color:#991b1b}.xs th.xo{background:#c2410c;border-color:#9a3412}.xs td.xw0{color:#b91c1c;background:#fef2f2!important}.xs td.xw1{color:#c2410c;background:#fff7ed!important}.xs td.xc{text-align:right;white-space:pre-wrap;word-break:normal;overflow-wrap:normal;min-width:150px;max-width:210px;font-size:17px;line-height:2.2}
+.xs th.xr{background:#b91c1c;border-color:#991b1b}.xs th.xo{background:#c2410c;border-color:#9a3412}.xs td.xw0,xs td.xw1{color:#b91c1c;background:#fef2f2!important}.xs tfoot td.xw0,.xs tfoot td.xw1{color:#b91c1c!important;background:#fee2e2!important}.xs td.xc{text-align:right;white-space:pre-wrap;word-break:normal;overflow-wrap:normal;min-width:150px;max-width:210px;font-size:17px;line-height:2.2}
 .xs tbody tr:nth-child(even) td{background:#f1f5f9}
 .xs td.xg{background:#e2e8f0!important}.xs td.xy{background:#fef3c7!important}
 .xs td.xhi{color:#047857}.xs td.xlo{color:#b91c1c}.xs td.xmid{color:#b45309}
@@ -4500,6 +4500,7 @@ text += `💡 *پالیسیز:*\n`;
             const n=parseFloat(v); return isNaN(n)?0:n;
         }
         function xsFmt(n){return n.toLocaleString('en-US');}
+        function xsZeroDash(v){const t=String(v??'').trim();return /^[-+]?0+(?:\.0+)?%?$/.test(t)?'—':t;}
         function xsName(t){
             t=String(t||'').replace(/\s+/g,' ').trim();
             if(/^[\x00-\x7F]+$/.test(t)) t=t.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase());
@@ -4537,11 +4538,12 @@ text += `💡 *پالیسیز:*\n`;
                 r[0]=String(i+1);
                 return '<tr>'+vis.map(k=>{
                     const v=r[k]??'';
-                    const clsName=[3,7,8,9,11].includes(k)?'xn xg':([4,5,6,10].includes(k)?'xn':'xt');
-                    return '<td class="'+clsName+'">'+(k===1||k===2?xsName(v):xsEsc(String(v)))+'</td>';
+                    const clsName=([16,17].includes(k)?'xn xw0':(k===18?'xn xw1':([3,7,8,9,11].includes(k)?'xn xg':([4,5,6,10].includes(k)?'xn':'xt'))));
+                    const shown=([3,4,5,6,7,8,9,10,11,13,15,16,17,18].includes(k))?xsZeroDash(v):String(v);
+                    return '<td class="'+clsName+'">'+(k===1||k===2?xsName(shown):xsEsc(String(shown)))+'</td>';
                 }).join('')+'</tr>';
             }).join('');
-            const head=vis.map(k=>'<th>'+headers[k]+'</th>').join('');
+            const head=vis.map(k=>'<th'+([16,17,18].includes(k)?' class="xr"':'')+'>'+headers[k]+'</th>').join('');
             const footValues=Array(20).fill('');
             footValues[0]='گرینڈ ٹوٹل';
             footValues[3]=xsFmt(totals[3]);footValues[4]=xsFmt(totals[4]);
@@ -4555,7 +4557,8 @@ text += `💡 *پالیسیز:*\n`;
             const foot=vis.map(k=>{
                 if(k===first)return '<td colspan="'+n3+'">گرینڈ ٹوٹل</td>';
                 if(k<3)return '';
-                return '<td class="xn">'+xsEsc(String(footValues[k]??''))+'</td>';
+                const fc=[16,17,18].includes(k)?'xn xw0':'xn';
+                return '<td class="'+fc+'">'+xsEsc(xsZeroDash(footValues[k]??''))+'</td>';
             }).join('');
             const el=document.createElement('div');el.className='xs';el.id='exportSheet';
             el.style.width=Math.min(1800,Math.max(720,160+vis.filter(i=>i!==19).length*92+(vis.includes(19)?380:0)))+'px';
