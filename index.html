@@ -258,6 +258,18 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .dwa{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dwa .btn{font-size:12px;padding:5px 10px}
 .sdp .so,.sdb .v{unicode-bidi:plaintext}
 .svt{width:100%;font-size:12.5px}.svt th,.svt td{padding:6px 7px}.svt td.n,.svt th.n{text-align:center;white-space:nowrap}.svt tr.svr{cursor:pointer}.svt tr.svr:hover{background:var(--ps)}.svt td.o{color:var(--g);font-weight:600}.svt td.e{color:#b45309;font-weight:600}.svt td.c{color:var(--r);font-weight:600}.svt td.k2{font-weight:700;background:var(--ps)}.svt tfoot td{font-weight:700;background:var(--c2)}
+/* Supervisor performance table: clear cell borders and column controls */
+#svp .svt{border-collapse:collapse;table-layout:fixed}
+#svp .svt th,#svp .svt td{border:1px solid var(--b);box-sizing:border-box;overflow-wrap:anywhere}
+#svp .svt th{position:relative}
+#svp .svt .sv-resize{position:absolute;inset-block:0;inset-inline-end:-3px;width:7px;cursor:col-resize;touch-action:none;z-index:2}
+#svp .svt .sv-resize:after{content:"";position:absolute;inset-block:20%;inset-inline-start:3px;width:2px;background:var(--m);opacity:.45;border-radius:2px}
+#svp .sv-cols-tools{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:8px 10px;margin:6px 0;border:1px solid var(--b);border-radius:10px;background:var(--c2);font-size:12px}
+#svp .sv-cols-tools summary{cursor:pointer;font-weight:700}
+#svp .sv-cols-list{display:flex;flex-wrap:wrap;gap:6px 12px;padding-top:7px}
+#svp .sv-cols-list label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+#svp .sv-cols-tools button{font:inherit;border:1px solid var(--b);border-radius:7px;background:var(--bg);color:var(--t);padding:3px 8px;cursor:pointer}
+#svp .svt td[hidden],#svp .svt th[hidden],#svp .svt col[hidden]{display:none!important}
 .svt td.svty{white-space:normal;min-width:120px;text-align:start}.svty span{display:inline-block;margin:1px 2px;padding:1px 8px;border-radius:10px;background:var(--ps);font-size:11.5px;white-space:nowrap}.svm{border:1px dashed var(--b);border-radius:10px;padding:8px 10px;margin:8px 0}.svm[hidden]{display:none}.svm h3{margin:4px 0 6px;font-size:14px}.svm .svi{min-width:200px}.sva{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.sva .btn{font-size:12px;padding:5px 10px}.svi{min-height:30px;padding:3px 8px;border:1px solid var(--b);border-radius:8px;background:var(--bg);color:var(--t);font:inherit;font-size:12px;min-width:150px}
 </style><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Poppins:wght@400;600;700;800&amp;display=swap" rel="stylesheet"><script id="sv-embedded-data" type="application/json">{"map":{},"reg":[],"ts":"2026-05-13T00:00:00.000Z"}</script><script id="cl-embedded-comments" type="application/json">{"map":{"XXL341":"دکاندار نے وقت مانگا اس ماہ اگر کمزور ہوا تو اٹھا لینا ہے","YYC041":"اٹھا لیا ہے","XXM362":"کل اٹھا لینا ہے","ZZN190":"اٹھا لیا ہے","YYP464":"عمرہ پر جانے کے سسب دکان بند رہی","ZZB324":"رقم چوری ہوگئی تھی اس وجہ سے","XXL304":"اٹھا لیا ہے ","ZZU059":"آج کھلے گا آج اٹھانا ہے","XXI241":"بکس ٹوٹ گیا دیر بعد رکھا اس وجہ سے رقم کم ہوئی","YYU274":"دکاندار نے اس ماہ کا وقت لیا ہے","XXH316":"دکاندار نے اس ماہ کا وقت لیا ہے","ZZT042":"دکاندار سے بات ہوئی اس ماہ ٹھیک ہوجائےگا","XXM255":"اچانک کم ہوئے","XXM235":"متعلقہ شعبہ ذمہ دار اور سپروائزر سے بات ہوگئی ہے چند دنوں تک اٹھاکر نئی دکان پر رکھا جائے گا","YYS930":"دکان توٹ گئی رقم چوری ہوگئی","XXI221":"اٹھا لیا ہے ","YYN653":"اسلامی بھائی ہیں اس ماہ اگر کمی رہی تو تبدیل ہوجائے گا","XXM432":"بازار بن رہا ہے اس لئے رقم کم ہوئی","XXM430":"رقم چوری ہونے کے سبب ","XXM309":"اٹھا لیا ہے اسٹاک میں ہے","XXL418":"تبدیل ہوچکا ہے","ZZJ518":"تبدیل کر دیا ہے","XXM322":"ریٹرن ہوگیا ہے اسٹاک میں","XXM331":"ریٹرن ہوگیا ہے اسٹاک میں","XXM321":"ریٹرن ہوگیا ہے اسٹاک میں","XXM378":"ریٹرن ہوگیا ہے اسٹاک میں","YYC102":"اٹھا کر دوسری دکان پر رکھ دیا ہے ڈیٹا انٹری باقی","XXM444":"اچانک آیا ہے ٹھیک ہوجائے گا","XXM424":"اٹھا لیا ہے اسٹاک میں ہے","XXI169":"دکان تبدیل کرنے کی وجہ سے باہر نہیں رکھا ","ZZZ938":"5 تاریخ تک تبدیل ہوگا","XXH300":"مالک سے ملاقات نہیں ہوئی تھی","XXI193":" مالک انگلینڈ گیا تھا اس وجہ سے","ZZU013":"بکس کی حالت خراب ہے تبدیل کرنے والا ہے","XXI175":"خالی تھا اگلی بار کھلے گا","XXM380":"دکاندار نے باہر نہیں رکھا\n1310 میں کھل چکا اس ماہ ","XXM351":"1200 میں کھلا ہے ","XXI191":"اٹھانا نہیں بہتر ہوجائے گا","YUO708":"ہوٹل بند کرنا پڑا جیل گیا ","YYO965":"تعمیراتی کاموں کی وجہ بکس اندر رہا","XXI273":"ناظم صاحب نے کھلوایا نہیں ","YYO342":"جگہ تبدیل کرنے کی وجہ سے نہیں کھلا ","XXM439":"ہمشیرہ کی شادی کے سلسلے دکان بند رہی","XXM270":"اٹھا لیا ہے ","XXI110":"دکان چھوڑ گیا واپس","ZZP296":"بند تھا ","ZZP261":"مدرسہ میں تعاون کردیا اس دفعہ ","XXI030":"بکس واپس لینا ہے ان سے","XXM191":"رقم کم تھی اس وجہ سے","ZZJ595":"اٹھانا ہے دکاندار سے ملاقات نہیں ہوئی تھی","YYS973":"دکان چھوڑ دی بکس واپس لینا ہے","YYV643":"اچانک خالی آیا","XXM263":"اٹھانا ہے","XXI034":"رابطہ نہیں ہورہا ","XXM319":"رقم کم تھی","YYS928":"دکاندار سے ملاقات نہیں باربار رسائی کی","YYO901":"بکس ٹوٹے گیا دوسرے ماہ رقم چوری ہوگئی","XXM115":"رابطہ نہیں ہورہا","XXM199":"دو مرتبہ گئے دکان بند تھی","XXM185":"دو مرتبہ گئے دکان بند تھی","XXI181":"اٹھا لیا ہے ڈیٹا انٹری باقی","YYU217":"اٹھا لیا ہے ڈیٹا انٹری باقی ","YYW246":"دکاندار سے ملاقات نہ ہوسکی","YYV621":"بکس اس ماہ دیا غلطی سے بند ڈالا ","XXM381":"ریٹرن ہوگیا ہے اسٹاک میں"},"ts":"2026-11-03T16:05:21.218Z"}</script><style id="np-css">
 .cd.nc{border:2px solid #d97706;border-inline-start:8px solid #d97706;background:rgba(217,119,6,.07)}.ncb{display:inline-block;background:#d97706;color:#fff;font-size:11.5px;font-weight:700;line-height:max(1.7,var(--lhm,1.95));padding:0 10px;border-radius:10px;margin:2px}.ncl{line-height:1.9;font-size:13px}.ncl b{color:var(--m);font-weight:600}.ncf{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;-webkit-tap-highlight-color:transparent}.ncf:active{opacity:.6}.ncf.on{background:#d97706;color:#fff;border-radius:8px;padding:0 8px;text-decoration:none}
@@ -2640,7 +2652,69 @@ h+=`<div class="ov"><table class="svt"><thead><tr><th>سپروائزر</th><th c
 else{const zs=sn.zs;h+=`<div class="sva"><button class="btn" type="button" onclick="svOpen(null)">← تمام سپروائزرز</button><b style="font-size:15px">${sn.n===''?'⚠️ غیر تفویض شدہ ذمہ داران':'👔 '+svB(sn.n)} <span class="svty">${svTy(sn.ty)}</span></b></div>
 <div class="sva"><button class="btn" type="button" onclick="svWa()">📲 واٹس ایپ ٹیکسٹ</button><button class="btn" type="button" onclick="svImg()">🖼️ HD تصویر</button><button class="btn" type="button" onclick="svXl()">⬇️ ایکسل</button><span class="nt" id="svst" role="status" aria-live="polite"></span></div>
 <div class="ov"><table class="svt"><thead><tr><th>بکس ذمہ دار</th>${svTh}<th>${sn.n===''?'تفویض':'ذمہ دار کو بھیجیں'}</th></tr></thead><tbody>${zs.map(z=>`<tr><td>${svB(z.Z)}</td>${svTd(z)}<td>${sn.n===''?`<span class="nt">ہائیرارکی ‹ سپروائزر / ذمہ دار سے تفویض کریں</span>`:`<button class="btn" type="button" data-ec="${esc(z.ec)}" onclick="svSend(this.dataset.ec)">📲 بھیجیں</button> <button class="btn" type="button" data-ec="${esc(z.ec)}" onclick="svImg(this.dataset.ec)">🖼️ HD تصویر</button>`}</td></tr>`).join('')}</tbody><tfoot><tr><td>کل (${F(zs.length)})</td>${svTd(sn)}<td></td></tr></tfoot></table></div>`}
-p.innerHTML=h}
+p.innerHTML=h;svColsInit()}
+
+/* Supervisor table column visibility + drag-resize; settings are local to this browser */
+function svColsInit(){
+const root=$('svp');if(!root)return;
+root.querySelectorAll('table.svt').forEach((table)=>{
+const first=table.querySelector('thead th');if(!first)return;
+const label=(first.textContent||'').trim();
+if(!/سپروائزر|بکس ذمہ دار/.test(label))return;
+const kind=/سپروائزر/.test(label)?'summary':'detail',key='sv_table_'+kind+'_v1';
+let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){}
+const heads=[...table.querySelectorAll('thead tr:first-child th')],rows=[...table.querySelectorAll('tr')];
+if(!heads.length)return;
+let cg=table.querySelector(':scope > colgroup');
+if(!cg){cg=document.createElement('colgroup');table.insertBefore(cg,table.firstChild)}
+while(cg.children.length<heads.length)cg.appendChild(document.createElement('col'));
+while(cg.children.length>heads.length)cg.lastElementChild.remove();
+const cols=[...cg.children];
+heads.forEach((th,i)=>{
+const w=Number(saved.widths&&saved.widths[i]);
+if(w>=65&&w<=900)cols[i].style.width=w+'px';
+else if(!cols[i].style.width){const measured=Math.max(70,Math.min(900,Math.round(th.getBoundingClientRect().width)));cols[i].style.width=measured+'px'}
+});
+const apply=()=>{
+heads.forEach((th,i)=>{const hidden=Array.isArray(saved.hidden)&&saved.hidden.includes(i);cols[i].hidden=hidden;rows.forEach(tr=>{if(tr.children[i])tr.children[i].hidden=hidden})});
+};
+const persist=()=>{try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){}};
+apply();
+let tools=table.previousElementSibling;
+if(!tools||!tools.classList.contains('sv-cols-tools')){
+tools=document.createElement('div');tools.className='sv-cols-tools';
+tools.innerHTML='<strong>کالم کنٹرول</strong><details><summary>کالم Hide / Unhide</summary><div class="sv-cols-list"></div></details><button type="button" class="sv-cols-reset">چوڑائی ری سیٹ</button><span class="nt">چوڑائی بدلنے کے لیے کالم کے کنارے کو کھینچیں</span>';
+table.parentNode.insertBefore(tools,table);
+}
+const list=tools.querySelector('.sv-cols-list');list.innerHTML='';
+heads.forEach((th,i)=>{
+const text=(th.textContent||'').trim().replace(/\s+/g,' ')||('کالم '+(i+1));
+const lab=document.createElement('label'),cb=document.createElement('input');
+cb.type='checkbox';cb.checked=!(Array.isArray(saved.hidden)&&saved.hidden.includes(i));
+cb.addEventListener('change',()=>{
+const hidden=new Set(Array.isArray(saved.hidden)?saved.hidden:[]);
+if(cb.checked)hidden.delete(i);else hidden.add(i);
+saved.hidden=[...hidden].sort((a,b)=>a-b);apply();persist();
+});
+lab.append(cb,document.createTextNode(text));list.appendChild(lab);
+const handle=document.createElement('span');handle.className='sv-resize';handle.title='کالم کی چوڑائی تبدیل کریں';handle.setAttribute('aria-label','Resize column');
+th.appendChild(handle);
+handle.addEventListener('pointerdown',ev=>{
+ev.preventDefault();ev.stopPropagation();
+const startX=ev.clientX,startW=cols[i].getBoundingClientRect().width;
+handle.setPointerCapture&&handle.setPointerCapture(ev.pointerId);
+const move=e=>{const delta=(document.documentElement.dir==='rtl'?-1:1)*(e.clientX-startX);cols[i].style.width=Math.max(65,Math.min(900,startW+delta))+'px'};
+const end=()=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',end);saved.widths=saved.widths||[];saved.widths[i]=Math.round(cols[i].getBoundingClientRect().width);persist()};
+document.addEventListener('pointermove',move);document.addEventListener('pointerup',end,{once:true});
+});
+});
+tools.querySelector('.sv-cols-reset').onclick=()=>{
+saved.widths=[];heads.forEach((th,i)=>{cols[i].style.width=Math.max(70,Math.min(900,Math.round(th.getBoundingClientRect().width)))+'px'});
+saved.widths=cols.map(c=>Math.round(c.getBoundingClientRect().width));persist();
+};
+});
+}
+
 function svOpen(s){SVS=s;svDraw();window.scrollTo&&window.scrollTo({top:0})}
 function svMsg(n){const e=document.getElementById('svst');if(e)e.textContent=n}
 function svImp(){const d=$('svim');d.hidden=!d.hidden}
