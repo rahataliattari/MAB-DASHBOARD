@@ -2665,7 +2665,7 @@ const groups=new Map(),curBoxes=new Map(),canonBox=bx=>{const b=BM[bx];return b&
 rows.forEach(r=>{
 if(r.st!=='Normal Collection'||!r.m)return;
 const key=rowGroup(r),g=groups.get(key)||{months:new Map()};groups.set(key,g);
-const bx=String(r.bx||'').trim().toUpperCase(),mo=g.months.get(r.m)||{am:0,boxes:new Set()};mo.am+=Number(r.a)||0;mo.boxes.add(bx);g.months.set(r.m,mo);
+const bx=canonBox(r.bx),mo=g.months.get(r.m)||{am:0,boxes:new Set()};mo.am+=Number(r.a)||0;mo.boxes.add(bx);g.months.set(r.m,mo);
 if(r.m===month){const x=curBoxes.get(bx)||{am:0,key:boxGroup({zim:r.Z}),bt:r.BT};x.am+=Number(r.a)||0;if(!x.d||r.d>=x.d){x.key=boxGroup({zim:r.Z});x.bt=r.BT;x.d=r.d}curBoxes.set(bx,x)}
 });
 const out=new Map();
