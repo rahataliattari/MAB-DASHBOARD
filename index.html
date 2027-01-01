@@ -1679,9 +1679,12 @@ if(r.m===month){const x=curBoxes.get(bx)||{am:0,key:boxGroup({zim:r.Z}),bt:r.BT}
 });
 const out=new Map();
 groups.forEach((g,key)=>{let top=null,topMonth='',tav=0,tavm='';g.months.forEach((v,m)=>{const av=v.boxes.size?v.am/v.boxes.size:0;if(m<month&&av>tav){tav=av;tavm=m}if(m<month&&v.am>0&&(!top||v.am>top.am)){top={am:v.am,op:v.boxes.size,av:v.boxes.size?v.am/v.boxes.size:0};topMonth=m}});if(top){top.av=tav;top.avm=tavm}const c=g.months.get(month);out.set(key,{top,topMonth,cmpAm:c?c.am:0,cmpOp:c?c.boxes.size:0,cmpAv:c&&c.boxes.size?c.am/c.boxes.size:0,hasCurrent:!!c})});
+/* کمزور بکس کی گنتی اسی گروپ میں لگائیں جس گروپ کی قطار دکھائی جا رہی ہے:
+   سپروائزر کیلئے ذمہ دار کے Emp Code سے سپروائزر، اور ذمہ دار جدول کیلئے Emp Code۔ */
 const weak0=new Map(),weak1=new Map(),weak6=new Map(),months=AM.filter(x=>x<=month).slice(-6),weak6Set=weak6BoxSet(months,svPerfBoxAllowed);
-Object.values(BM).forEach(b=>{if(!b||!isK(b)||!svPerfBoxAllowed(b))return;const a=Number(b.ma&&b.ma[month]!==undefined?b.ma[month]:0),k=boxGroup({zim:b.zim});if(a>=1&&a<=499)weak0.set(k,(weak0.get(k)||0)+1);else if(a>=500&&a<=999)weak1.set(k,(weak1.get(k)||0)+1)});
-weak6Set.forEach(bx=>{const b=BM[bx];if(b){const k=boxGroup(b);weak6.set(k,(weak6.get(k)||0)+1)}});
+const addWeak=(map,key)=>map.set(key,(map.get(key)||0)+1);
+Object.values(BM).forEach(b=>{if(!b||!isK(b)||!svPerfBoxAllowed(b))return;const a=Number(b.ma&&b.ma[month]!==undefined?b.ma[month]:0),k=rowGroup({ec:b.ec,Z:b.zim,bx:b.bx});if(a>=1&&a<=499)addWeak(weak0,k);else if(a>=500&&a<=999)addWeak(weak1,k)});
+weak6Set.forEach(bx=>{const b=BM[bx];if(b)addWeak(weak6,rowGroup({ec:b.ec,Z:b.zim,bx:b.bx}))});
 new Set([...out.keys(),...weak0.keys(),...weak1.keys(),...weak6.keys()]).forEach(k=>{if(!out.has(k))out.set(k,{top:null,topMonth:'',cmpAm:0,cmpOp:0,cmpAv:0,hasCurrent:false});const x=out.get(k);x.weak0=weak0.get(k)||0;x.weak1=weak1.get(k)||0;x.weak6=weak6.get(k)||0});
 return out;
 }
